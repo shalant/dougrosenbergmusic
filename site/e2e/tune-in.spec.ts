@@ -24,7 +24,7 @@ test('first visit: the strips cover the hero, then lift away and the classes cle
   expect(errors).toEqual([]);
 });
 
-test('once per session: a reload goes straight to the hero', async ({ page }) => {
+test('once a day: a reload goes straight to the hero', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/tune-done/, { timeout: 15_000 });
   await page.reload();
@@ -68,7 +68,7 @@ test('the cover badge plays the first track through the bell player', async ({ p
   await expect(badge).toHaveAttribute('aria-label', /^Play /);
 });
 
-test('?tune replays it on demand, even after it has played this session', async ({ page }) => {
+test('?tune replays it on demand, even after it has played today', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/tune-done/, { timeout: 15_000 });
   await page.goto('/?tune');

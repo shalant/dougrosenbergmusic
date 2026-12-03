@@ -43,6 +43,11 @@ test('the gate script runs only on the home page, before paint, and honors every
     'no backslash escapes in the inline gate script',
   );
   assert.ok(js.includes("location.search.indexOf('tune')"), '?tune replays it');
+  assert.ok(
+    js.includes('toDateString()') && js.includes('localStorage'),
+    'once a day: the day is kept in localStorage, not sessionStorage',
+  );
+  assert.ok(!js.includes('sessionStorage'));
 });
 
 test('seven strips in the test-card colors, animated with opacity and transform only', () => {
@@ -107,7 +112,9 @@ test('the bell: caption cycle is 30 s and opacity-only, ring on hero:tuned, audi
   assert.match(bell, /'hero:tuned'/);
   assert.match(bell, /setAttribute\('data-played', ''\)/);
   assert.match(bell, /FADE_IN_SECONDS/);
-  assert.match(bell, /if \(!playing\) fadeIn\(\)/);
+  assert.match(bell, /if \(!playing\) fadeIn\(/);
+  assert.match(bell, /fadeOutThen\(/);
+  assert.ok(!/stopFade/.test(bell));
 });
 
 test('the pour never runs on touch, in lite mode, under reduced motion, or in the light theme', () => {

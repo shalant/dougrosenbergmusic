@@ -10,13 +10,13 @@ and wanted a distinctive first screen without losing phone performance.
 
 | Piece | Where | Who sees it |
 |---|---|---|
-| **Tune-in.** Seven test-card strips (the logo colors) cover the hero and lift away. | `components/HeroTuneIn.astro` | Dark theme, first home-page view per browser session |
+| **Tune-in.** Seven test-card strips (the logo colors) cover the hero and lift away. | `components/HeroTuneIn.astro` | Dark theme, first home-page view of the day in a browser |
 | Desktop version: a small WebGL shader resolves the bars into the photo (about 4.3 s), then fades out. | `lib/tune-shader.js` | Mouse-and-screen, 900px and wider, WebGL available, not lite |
 | Phone version: the same strips lifting by CSS (opacity and transform only, about 1.9 s). | `HeroTuneIn.astro` | Everyone else, and the desktop fallback |
 | **Bell ring and caption.** One ring when the picture settles, then "Press the horn to hear it" with a hairline to the bell, on a 30 s fade cycle, gone for good after the first play. | `components/BellPlayer.astro` | Wherever the bell is visible and the caption has clear space |
 | **Cover badge.** A play mark on the Better Than TV cover that plays track 1 through the bell player and mirrors its state. | `HeroGraded.astro` | Everyone, including phones (the bell often hides there) |
 | **The pour.** Five ribbons leave the rim of the bell, run down the photo and become the staff lines along the bottom; five frequency bands of the real audio drive them. | `lib/bell-pour.js`, `BellPlayer.astro` | Mouse-and-screen only, dark theme, motion allowed |
-| **Slow start.** The audio fades in over 2.5 s; ribbon opacity and bead speed ease up over 5 s. | `bell-pour.js` (`RAMP_SECONDS`, `FADE_IN_SECONDS`) | Mouse-and-screen (audio fade everywhere) |
+| **Slow start and soft stop.** The audio fades in over 2.5 s; ribbon opacity and bead speed ease up over 5 s. Pause and stop fade the sound out over 1.2 s (the buttons and ribbons answer at once). | `bell-pour.js` (`RAMP_SECONDS`, `FADE_IN_SECONDS`, `FADE_OUT_SECONDS`), `BellPlayer.astro` | Mouse-and-screen for the ribbons; the audio fades everywhere |
 
 Idle pour strength is 25% (Doug: "75% muted"), `IDLE_LEVEL` in `lib/bell-pour.js`.
 
@@ -25,7 +25,8 @@ Idle pour strength is 25% (Doug: "75% muted"), `IDLE_LEVEL` in `lib/bell-pour.js
 - An inline script in `BaseLayout.astro`'s `<head>` (home page only) decides before first paint
   and puts `tune-in` on `<html>`, so the strips are already covering the photo and nothing
   flashes. It skips: light theme, reduced motion, Save-Data or 3G-or-slower, a channel-change
-  arrival, `localStorage.tune = "off"`, and a repeat view in the same session (`sessionStorage.tuned`).
+  arrival, `localStorage.tune = "off"`, and a repeat view on the same day (`localStorage.tuned` holds
+  today's date; Doug chose once a day, 2026-12-02, over once per session).
 - **`?tune` on the address replays it** (`/?tune`).
 - **Never use a backslash in that inline script.** Astro turns `\b` into a backspace character; a
   regex with it silently broke `?tune` until the e2e test caught it. `tune-in.test.js` pins this.

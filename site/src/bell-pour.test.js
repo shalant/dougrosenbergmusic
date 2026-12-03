@@ -6,6 +6,7 @@ import {
   IDLE_LEVEL,
   RAMP_SECONDS,
   FADE_IN_SECONDS,
+  FADE_OUT_SECONDS,
   bandBins,
   bandLevels,
   nextLevel,
@@ -24,6 +25,10 @@ test('Doug asked for the idle pour to be 75% muted, and for a slow start (2026-1
   assert.equal(IDLE_LEVEL, 0.25);
   assert.ok(RAMP_SECONDS >= 3, 'the ribbons take a few seconds to reach full strength');
   assert.ok(FADE_IN_SECONDS >= 1.5, 'the audio fades in rather than starting at full volume');
+  assert.ok(
+    FADE_OUT_SECONDS >= 0.8 && FADE_OUT_SECONDS < FADE_IN_SECONDS,
+    'pause and stop fade out, quicker than the fade in',
+  );
 });
 
 test('bandBins: every band is at least one bin wide and starts above bin 0', () => {

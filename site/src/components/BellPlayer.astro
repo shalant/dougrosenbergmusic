@@ -268,7 +268,7 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
 
 <script>
   import { bellInBox, parsePosition, proximity, createOnsetDetector, BELL } from '../lib/bell-geometry.js';
-  import { createPour, bandBins, bandLevels, FADE_IN_SECONDS } from '../lib/bell-pour.js';
+  import { createPour, bandBins, bandLevels, FADE_IN_SECONDS, FADE_OUT_SECONDS } from '../lib/bell-pour.js';
 
   type Track = { id: string; title: string; src: string; lo: string | null };
   type Data = { album: string; artist: string; artwork: string; tracks: Track[] };
@@ -445,24 +445,42 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     let loaded = -1;
     // Press play and the music fades in (FADE_IN_SECONDS, 2026-12-02) instead of
     // starting at full volume. Volume is a no-op on iOS, which is harmless.
+    // Pause and stop fade the music out over FADE_OUT_SECONDS (2026-12-02): the
+    // buttons and the ribbons answer at once, the sound tails off, then the
+    // element really pauses. Pressing play mid-fade picks up from the current
+    // volume instead of jumping.
     let fadeTimer = 0;
-    function stopFade() {
+    let fadeOutTimer = 0;
+    let starting = false;
+    function fadeIn(from = 0) {
       clearInterval(fadeTimer);
-      fadeTimer = 0;
-      audio.volume = 1;
-    }
-    function fadeIn() {
-      clearInterval(fadeTimer);
-      audio.volume = 0;
+      clearInterval(fadeOutTimer);
+      fadeOutTimer = 0;
+      audio.volume = from;
       const t0 = performance.now();
       fadeTimer = window.setInterval(() => {
         const k = Math.min(1, (performance.now() - t0) / (FADE_IN_SECONDS * 1000));
-        audio.volume = k * k * (3 - 2 * k);
+        audio.volume = from + (1 - from) * (k * k * (3 - 2 * k));
         if (k >= 1) {
           clearInterval(fadeTimer);
           fadeTimer = 0;
         }
       }, 50);
+    }
+    function fadeOutThen(done: () => void) {
+      clearInterval(fadeTimer);
+      clearInterval(fadeOutTimer);
+      const v0 = audio.volume;
+      const t0 = performance.now();
+      fadeOutTimer = window.setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / (FADE_OUT_SECONDS * 1000));
+        audio.volume = v0 * (1 - k * k * (3 - 2 * k));
+        if (k >= 1) {
+          clearInterval(fadeOutTimer);
+          fadeOutTimer = 0;
+          done();
+        }
+      }, 40);
     }
 
     const q = <T extends HTMLElement>(s: string) => bar.querySelector<T>(s)!;
@@ -513,7 +531,7 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     function setPlaying(p: boolean) {
       const was = playing;
       playing = p;
-      if (!p) stopFade();
+      if (!p) clearInterval(fadeTimer);
       if (p) {
         layer!.setAttribute('data-playing', '');
         bar!.setAttribute('data-playing', '');
@@ -537,19 +555,38 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       if (loaded !== idx) load(idx);
       bar!.hidden = false;
       ensureGraph();
-      if (!playing) fadeIn();
+      if (!playing) fadeIn(audio.paused ? 0 : audio.volume);
+      starting = true;
       audio.play().then(
-        () => setPlaying(true),
         () => {
+          starting = false;
+          setPlaying(true);
+        },
+        (err: unknown) => {
+          starting = false;
           setPlaying(false);
-          elStatus.textContent = 'This track could not be played. Try again, or use the Listen section below.';
+          // A pause during startup aborts the request on purpose: not an error.
+          if ((err as DOMException | undefined)?.name !== 'AbortError') elStatus.textContent = 'This track could not be played. Try again, or use the Listen section below.';
         },
       );
     }
     function pause() {
-      audio.pause();
       setPlaying(false);
+      // Still starting (the play request has not answered): cut now, which aborts
+      // the request, so its late answer cannot flip the button back to playing.
+      if (starting || audio.paused || calmAudio()) {
+        audio.pause();
+        audio.volume = 1;
+        return;
+      }
+      fadeOutThen(() => {
+        audio.pause();
+        audio.volume = 1;
+      });
     }
+    // No fade when there is nothing to fade (never started) or the tab is hidden
+    // (timers are throttled there, so the sound would hang on).
+    const calmAudio = () => document.hidden;
     const toggle = () => (playing ? pause() : play());
 
     audio.addEventListener('loadedmetadata', () => {
