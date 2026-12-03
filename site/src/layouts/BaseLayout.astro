@@ -88,7 +88,7 @@ const websiteSchema = {
 		    a channel change, and not when localStorage tune is "off" (the e2e suite
 		    sets that). HeroTuneIn.astro explains the rest. Its sha256 is in
 		    public/_headers too. */}
-		{home && <script is:inline>(function(){try{var d=document.documentElement;if(d.dataset.theme==='light'||d.classList.contains('channel-arriving')||localStorage.getItem('tune')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')))return;var k=new Date().toDateString(),s=localStorage;if(s.getItem('tuned')===k&&location.search.indexOf('tune')<0)return;s.setItem('tuned',k);d.classList.add('tune-in')}catch(e){}})();</script>}
+		{home && <script is:inline>(function(){try{var d=document.documentElement;if(d.classList.contains('channel-arriving')||localStorage.getItem('tune')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')))return;var k=new Date().toDateString(),s=localStorage;if(s.getItem('tuned')===k&&location.search.indexOf('tune')<0)return;s.setItem('tuned',k);d.classList.add('tune-in')}catch(e){}})();</script>}
 		{/* The two faces the hero headline and body use start downloading now
 		    rather than when the stylesheet is parsed (about 0.5s sooner on a
 		    slow link, measured 2026-11-20), so the text settles before the user
