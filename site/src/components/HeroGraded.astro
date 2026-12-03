@@ -674,18 +674,20 @@ const records = [
      album art is something every visitor already reads, it shows at rest, and
      it works on a phone, where the bell can sit off the photo. The cover link
      still goes to Amazon; the badge sits on the cover's corner and hands the
-     press to the bell player. The button's own box is the 44px tap target; the
-     drawn disc is smaller. */
+     press to the bell player. The button's own box is a 32px tap target, the
+     drawn disc 26px. It was 44px and failed Lighthouse's touch-target check on the
+     live phone run (2026-12-02): a 44px box covers the cover link's corner so no
+     24px circle fits in the uncovered part of the link. */
   .hero__rec {
     position: relative;
   }
   .hero__badge {
     position: absolute;
     z-index: 1;
-    right: -11px;
-    bottom: -11px;
-    width: 44px;
-    height: 44px;
+    right: -8px;
+    bottom: -8px;
+    width: 32px;
+    height: 32px;
     margin: 0;
     padding: 0;
     border: 0;

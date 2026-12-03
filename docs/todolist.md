@@ -97,6 +97,14 @@ remove the least interesting animations one by one and measure each.
 - [x] After merge: five live mobile PageSpeed runs, 2026-11-26 10:02-10:07pm CT. Scores 94, 96,
       99, 99, 96 (median 96); LCP 2.1-2.7s; FCP 1.1s every run; blocking time 0-40ms; CLS 0; Speed
       Index 1.2-4.5s. No run near the earlier 83, though five runs cannot rule one out.
+- [x] After the hero tune-in merge (PR #157): one live PageSpeed run, 2026-12-02 10:50pm CT. Mobile:
+      performance 96, LCP 2.7s, FCP 1.1s, TBT 0, CLS 0, accessibility 97, best practices 100, SEO 100.
+      Desktop: 100 / 100 / 100 / 100, LCP 0.6s. No change from the 2026-11-26 median.
+- [x] The one new finding, "Touch targets do not have sufficient size or spacing" (mobile accessibility
+      97): the 44px cover play badge covered the first cover link's corner, so no 24px circle fit in the
+      uncovered part (local Lighthouse reproduced it, accessibility 0.96). Fixed 2026-12-02 by making the
+      badge's box 32px (disc still 26px); local Lighthouse accessibility is now 1.00. Confirm on the live
+      site after deploy.
 - [ ] Step 2, only if needed: photo print fade-up (light theme). Not needed as of 2026-11-26.
 - [ ] Step 3, only if needed: "TV" flicker (Doug leans to keep; tied to the title and logo).
 

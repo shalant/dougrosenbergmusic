@@ -101,7 +101,8 @@ test('the cover badge exists only when the player does, and hands off to the bel
   assert.match(hero, /player\.length > 0/);
   assert.match(hero, /bellp:play/);
   assert.match(hero, /bellp:state/);
-  assert.match(hero, /44px/);
+  // 32px, not 44px: a 44px box left no 24px circle of the cover link uncovered (Lighthouse touch-target, 2026-12-02).
+  assert.match(hero, /\.hero__badge \{[^}]*width: 32px;[^}]*height: 32px;/s);
 });
 
 test('the bell: one ring on hero:tuned, no caption, audio fades in and out', () => {
@@ -140,7 +141,10 @@ test('the tuned-channel wash stays after the tune-in: static, seven colors, no s
   assert.ok(css, 'a .hero__wash rule');
   assert.match(hero, /<div class="hero__wash" aria-hidden="true"><\/div>/);
   assert.ok((css[1].match(/rgba\(/g) ?? []).length >= 6, 'the bar tints');
-  assert.ok(!/repeating-linear-gradient/.test(css[1]), 'no seam lines between the bars (removed 2026-12-02)');
+  assert.ok(
+    !/repeating-linear-gradient/.test(css[1]),
+    'no seam lines between the bars (removed 2026-12-02)',
+  );
   assert.ok(
     !/animation|mix-blend-mode|filter|backdrop/.test(css[1]),
     'static: nothing to cost on a phone',
