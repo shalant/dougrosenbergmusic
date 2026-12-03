@@ -2,12 +2,12 @@
 
 The site for Doug Rosenberg, a Chicago jazz saxophonist, composer and educator: [dougrosenberg.com](https://dougrosenberg.com). It is an Astro **rebuild**, not a migration of the old Blazor code, started as a deliberate exploration: work in Astro again after enjoying it on haxbyte.com, and move away from generic AI-default UI patterns toward custom, considered design.
 
-**Status (2026-11-22):** live on Cloudflare Workers (static assets plus a small Worker for the contact form's email), deployed automatically from `master`. Musician first, web design as the quieter second line (since 2026-10-25). Two themes, dark and light, switched with the channel knob in the nav. Ongoing work happens on feature branches merged into `master` by pull request. See `docs/todolist.md` for what is in flight and `docs/DESIGN_NOTES.md` for the design record.
+**Status (2026-12-02):** live on Cloudflare Workers (static assets plus a small Worker for the contact form's email), deployed automatically from `master`. Musician first, web design as the quieter second line (since 2026-10-25). Two themes, dark and light, switched with the channel knob in the nav. Ongoing work happens on feature branches merged into `master` by pull request. See `docs/todolist.md` for what is in flight and `docs/DESIGN_NOTES.md` for the design record.
 
 ## What is on the site
 
-- **Hero:** Doug's graded portrait with a drifting haze (still on phones and weak devices), the album title "Better Than TV" as the headline, and a row of the record covers. In the light theme it re-composes as a print on paper.
-- **Music player:** a play button in the mouth of the saxophone in the hero photo, a player bar that stays while you scroll, and a **"Hear it" track list** in the Recordings section. Three tracks from *Better Than TV* are self-hosted as AAC in `site/public/audio/` (with a low-bandwidth copy for data-saver and slow connections). One audio engine drives all three controls. See `docs/bell-player-2026-11-22.md`.
+- **Hero:** Doug's graded portrait with a drifting haze (still on phones and weak devices), the album title "Better Than TV" as the headline, and a row of the record covers. In the light theme it re-composes as a print on paper. The first home-page visit of the day opens with a **tune-in**: seven test-card bars in the logo colors lift away to reveal the photo (a shader on desktop dark, CSS elsewhere; soft paper inks in light), then a faint wash of the bars settles in behind it. `?tune` replays it. See `docs/hero-tune-in-bell-2026-12-02.md` and `docs/light-tune-in-2026-12-02.md`.
+- **Music player:** a play button in the mouth of the saxophone in the hero photo, a player bar that stays while you scroll, and a **"Hear it" track list** in the Recordings section. Three tracks from *Better Than TV* are self-hosted as AAC in `site/public/audio/` (with a low-bandwidth copy for data-saver and slow connections). A play badge on the Better Than TV cover is a fourth control. One audio engine drives them all, fading in and out. On desktop, ribbons pour from the horn into the staff lines while a track plays. See `docs/bell-player-2026-11-22.md`.
 - **Recordings, About, Performance history, Career highlights, Press timeline, Gallery, Lessons, Sheet music library, Dev (web design), FAQ, Contact** on one scroll-tracked page, plus separate Press and Eastern Blok pages.
 - **Buttons:** brass pills in the light theme (green in dark); a barely-there magnetic lean on mouse devices only.
 - **Phone smoothness:** the page keeps a documented budget on touch devices (no scroll-linked animation, no endless loops, cheap glow and bell). `?fx=lite` forces the light-weight mode and `?off=...` switches single hero layers off for diagnosis (see `site/README.md`).
@@ -15,7 +15,7 @@ The site for Doug Rosenberg, a Chicago jazz saxophonist, composer and educator: 
 ## Structure
 
 - `site/`: the Astro app (`npm run dev` from there). Its own `README.md` covers commands, structure, adding songs and the diagnostic switches.
-- `docs/`: design decisions and plans, the style guide (`docs/style-guide.md`, tokens and rules, each with its test), the to-do list, and dated notes for bigger changes (bell player, dark-hero smoothness, UI assessments).
+- `docs/`: design decisions and plans, the style guide (`docs/style-guide.md`, tokens and rules, each with its test), the to-do list, and dated notes for bigger changes (bell player, dark-hero smoothness, hero tune-in, UI assessments).
 - `press/`: the press and review index behind the Press page.
 
 ## How work is done here

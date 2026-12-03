@@ -61,6 +61,7 @@ The `-lo` copy is used on Save-Data and 3G-or-slower connections where the brows
 ## Diagnostic switches (URL)
 
 - `?fx=lite` forces the lightweight motion mode; `?fx=full` forces the full one.
+- `?tune` replays the hero tune-in even if it already played today (it plays once a day per browser). `localStorage.tune = 'off'` switches it off, as the e2e suite does. Never shown under reduced motion or Save-Data. See `../docs/hero-tune-in-bell-2026-12-02.md`.
 - `?off=scan,haze,hues,smoke,vignette,scrim,ambient,bell,photoscale,all` hides single hero layers (or all of them) so a real phone can show which one costs frames. Unknown names are ignored. See `../docs/dark-hero-smooth-2026-11-22.md`.
 
 ## Rules worth knowing before changing things
