@@ -95,6 +95,7 @@ const records = [
       </g>
     </svg>
   </div>
+  <div class="hero__wash" aria-hidden="true"></div>
   <div class="hero__scan" aria-hidden="true"></div>
   <div class="hero__screen-vignette" aria-hidden="true"></div>
   <div class="hero__scrim" aria-hidden="true"></div>
@@ -448,6 +449,36 @@ const records = [
     );
     mix-blend-mode: overlay;
     pointer-events: none;
+  }
+
+  /* The tuned-channel wash (2026-12-02, Doug: "i like the vertical panels"):
+     after the tune-in the seven test-card bars stay behind the picture as a
+     faint colored tint with thin lit seams, so the page still feels tuned to a
+     channel. Same seven colors as the tune-in strips (HeroTuneIn.astro). Static
+     on purpose: no animation, no blend mode, no blur, so it costs nothing on a
+     phone and is the same on a repeat visit. Dark theme only. */
+  .hero__wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(100% / 7 - 1px),
+        rgba(233, 237, 245, 0.1) calc(100% / 7 - 1px),
+        rgba(233, 237, 245, 0.1) calc(100% / 7)
+      ),
+      linear-gradient(
+        90deg,
+        rgba(233, 237, 245, 0.06) 0 calc(100% / 7),
+        rgba(127, 176, 255, 0.09) 0 calc(200% / 7),
+        rgba(212, 170, 85, 0.09) 0 calc(300% / 7),
+        rgba(82, 209, 166, 0.09) 0 calc(400% / 7),
+        rgba(176, 140, 255, 0.09) 0 calc(500% / 7),
+        rgba(224, 95, 106, 0.09) 0 calc(600% / 7),
+        transparent 0
+      );
   }
 
   .hero__screen-vignette {
@@ -1055,6 +1086,7 @@ const records = [
     isolation: isolate;
   }
 
+  :global(:root[data-theme='light']) .hero__wash,
   :global(:root[data-theme='light']) .hero__haze,
   :global(:root[data-theme='light']) .hero__scan,
   :global(:root[data-theme='light']) .hero__screen-vignette,

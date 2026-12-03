@@ -125,3 +125,15 @@ test('the pour never runs on touch, in lite mode, under reduced motion, or in th
   ])
     assert.ok(ok[1].includes(n), n);
 });
+
+test('the tuned-channel wash stays after the tune-in: static, seven colors, thin seams, dark only', () => {
+  const css = /\.hero__wash \{([\s\S]*?)\n  \}/.exec(hero);
+  assert.ok(css, 'a .hero__wash rule');
+  assert.match(hero, /<div class="hero__wash" aria-hidden="true"><\/div>/);
+  assert.ok((css[1].match(/rgba\(/g) ?? []).length >= 8, 'seam lines plus seven bar tints');
+  assert.ok(
+    !/animation|mix-blend-mode|filter|backdrop/.test(css[1]),
+    'static: nothing to cost on a phone',
+  );
+  assert.match(hero, /data-theme='light'\]\) \.hero__wash/);
+});
