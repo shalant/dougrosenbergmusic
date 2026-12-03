@@ -453,8 +453,8 @@ const records = [
 
   /* The tuned-channel wash (2026-12-02, Doug: "i like the vertical panels"):
      after the tune-in the seven test-card bars stay behind the picture as a
-     faint colored tint with thin lit seams, so the page still feels tuned to a
-     channel. Same seven colors as the tune-in strips (HeroTuneIn.astro). Static
+     faint colored tint, so the page still feels tuned to a channel. The thin
+     lit seams between the bars were removed the same day (Doug: too much). Same seven colors as the tune-in strips (HeroTuneIn.astro). Static
      on purpose: no animation, no blend mode, no blur, so it costs nothing on a
      phone and is the same on a repeat visit. Dark theme only. */
   .hero__wash {
@@ -462,13 +462,6 @@ const records = [
     inset: 0;
     pointer-events: none;
     background:
-      repeating-linear-gradient(
-        90deg,
-        transparent 0,
-        transparent calc(100% / 7 - 1px),
-        rgba(233, 237, 245, 0.1) calc(100% / 7 - 1px),
-        rgba(233, 237, 245, 0.1) calc(100% / 7)
-      ),
       linear-gradient(
         90deg,
         rgba(233, 237, 245, 0.06) 0 calc(100% / 7),

@@ -70,8 +70,8 @@ The pour shows nothing until play is pressed (`IDLE_LEVEL = 0` in `lib/bell-pour
 
 Doug found the hero too much. Removed, in order: **(1)** the "Press the horn to hear it" caption
 (30 s fade cycle, hairline to the bell) and **(2)** the idle ribbons (they were first muted to 25%,
-then removed: nothing shows until play). Still on the list if it is still too much: the seam lines in
-the wash, then the scan lines. Kept: the tune-in, the bell ring, the cover badge, the pour on play.
+then removed: nothing shows until play). **(3)** The thin lit seam lines between the wash's bars were removed next; the faint color
+tint stays. Still on the list if it is still too much: the scan lines. Kept: the tune-in, the bell ring, the cover badge, the pour on play.
 `tune-in.test.js` pins the caption as removed.
 
 ## Open
