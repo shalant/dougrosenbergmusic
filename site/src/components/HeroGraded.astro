@@ -18,6 +18,12 @@
 // reduced-motion visitors never saw them). The terminal pill only repeated
 // the primary CTA's #listen link. Archived versions: hero-terminal-widget.html
 // in ui-lab, and this file's git history before 2026-10-25.
+import HeroTuneIn from './HeroTuneIn.astro';
+import { getPlayable } from '../lib/playable-tracks.js';
+
+// The cover badge (2026-12-02) plays the first track through the bell player,
+// so it exists only when the player does (audio files present at build time).
+const player = getPlayable(import.meta.env.BASE_URL).tracks;
 const records = [
   { href: 'https://www.amazon.com/dp/B00G9Y8TPE', label: 'Better Than TV', cover: 'images/albums/better-than-tv-160.webp' },
   { href: 'https://www.amazon.com/Goran-Ivanovic-Group/dp/B000HWY64C', label: 'Goran Ivanovic Group', cover: 'images/albums/goran-ivanovic-group-160.webp' },
@@ -92,6 +98,7 @@ const records = [
   <div class="hero__scan" aria-hidden="true"></div>
   <div class="hero__screen-vignette" aria-hidden="true"></div>
   <div class="hero__scrim" aria-hidden="true"></div>
+  <HeroTuneIn />
 
   <div class="hero__content wrap">
     <p class="hero__name">Doug Rosenberg</p>
@@ -105,8 +112,16 @@ const records = [
     <div class="hero__records-row">
     <p class="hero__records-label" id="hero-records-label">The records</p>
     <ul class="hero__records" aria-labelledby="hero-records-label">
-      {records.map((record) => (
-        <li>
+      {records.map((record, n) => (
+        <li class="hero__rec">
+          {n === 0 && player.length > 0 && (
+            <button type="button" class="hero__badge" data-cta="hero-badge" aria-label={`Play ${player[0].title}`}>
+              <span class="hero__badge-disc">
+                <svg class="hero__badge-play" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.6 1.4 8.6 5 2.6 8.6z" /></svg>
+                <svg class="hero__badge-pause" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.4 1.6h2.2v6.8H2.4zM5.4 1.6h2.2v6.8H5.4z" /></svg>
+              </span>
+            </button>
+          )}
           <a class="hero__record" href={record.href} target="_blank" rel="noopener noreferrer">
             <img src={`${import.meta.env.BASE_URL}${record.cover}`} alt="" width="64" height="64" decoding="async" fetchpriority="low" />
             <span class="visually-hidden">{record.label} (opens in a new tab)</span>
@@ -629,6 +644,68 @@ const records = [
     outline: 1px solid rgba(233, 237, 245, 0.14);
     outline-offset: -1px;
     transition: transform var(--dur-base) var(--ease-out), outline-color var(--dur-base) ease;
+  }
+
+  /* The play badge on the Better Than TV cover (2026-12-02): a play mark on
+     album art is something every visitor already reads, it shows at rest, and
+     it works on a phone, where the bell can sit off the photo. The cover link
+     still goes to Amazon; the badge sits on the cover's corner and hands the
+     press to the bell player. The button's own box is the 44px tap target; the
+     drawn disc is smaller. */
+  .hero__rec {
+    position: relative;
+  }
+  .hero__badge {
+    position: absolute;
+    z-index: 1;
+    right: -11px;
+    bottom: -11px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .hero__badge-disc {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--glow);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .hero__badge svg {
+    width: 14px;
+    height: 14px;
+    fill: var(--bg);
+  }
+  .hero__badge-pause,
+  .hero__badge[data-playing] .hero__badge-play {
+    display: none;
+  }
+  .hero__badge[data-playing] .hero__badge-pause {
+    display: block;
+  }
+  .hero__badge:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
+  @media (hover: hover) {
+    .hero__badge:hover .hero__badge-disc {
+      transform: scale(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__badge-disc {
+      transition: none;
+    }
   }
 
   .hero__record img {
@@ -1160,6 +1237,22 @@ const records = [
   }
 </style>
 
+
+<script>
+  // The cover badge hands its press to the bell player (BellPlayer.astro), and
+  // mirrors the player's state (play/pause icon) from its "bellp:state" event.
+  const badge = document.querySelector<HTMLButtonElement>('.hero__badge');
+  if (badge) {
+    const title = badge.getAttribute('aria-label')?.replace(/^Play /, '') ?? '';
+    badge.addEventListener('click', () => window.dispatchEvent(new CustomEvent('bellp:play', { detail: { index: 0 } })));
+    window.addEventListener('bellp:state', (e) => {
+      const d = (e as CustomEvent<{ index: number; playing: boolean }>).detail;
+      const on = !!d && d.index === 0 && d.playing;
+      badge.toggleAttribute('data-playing', on);
+      badge.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${title}`);
+    });
+  }
+</script>
 
 <script>
   // Adaptive motion (2026-10-30): see the data-fx comment in the style block.

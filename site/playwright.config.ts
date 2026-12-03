@@ -40,6 +40,11 @@ export default defineConfig({
     // against the light page. Dark is the theme those specs were written
     // for; e2e/theme.spec.ts opts into light where it means to.
     colorScheme: 'dark',
+    // The first-visit tune-in (2026-12-02) covers the hero for a few seconds
+    // in every fresh browser context. Older specs expect the plain hero, so it
+    // is off for them through the page's own switch; e2e/tune-in.spec.ts turns
+    // it back on for itself.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: 'tune', value: 'off' }] }] },
   },
   projects: [
     {

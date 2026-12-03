@@ -1,0 +1,284 @@
+---
+// The hero's first-visit "tune-in" (2026-12-02, Doug's pick from the ui-lab
+// studies hero-tune-in-bell-pour.html and hero-phone-tune-in.html): seven
+// test-card bars, in the site's logo colors, lift away to reveal the photo.
+// Once per browser session, dark theme only, never under reduced motion or
+// Save-Data. See docs/hero-tune-in-bell-2026-12-02.md.
+//
+// How it works
+//  - An inline script in BaseLayout's <head> (home page only) decides before
+//    first paint and puts class "tune-in" on <html>. With that class the CSS
+//    strips below cover the hero from the first frame, so the page never
+//    flashes the photo and then starts over.
+//  - Phones and weak devices: the strips lift away with a pure CSS animation
+//    (opacity and transform only). The photo and the headline sit underneath
+//    at full opacity the whole time, so the image still loads and paints as
+//    normal and LCP is unchanged.
+//  - Mouse-and-screen devices with WebGL: a small fragment shader
+//    (lib/tune-shader.js) plays the longer version on a canvas over the photo,
+//    then fades out. The hero's CSS smoke and haze underneath carry on.
+//  - If the script never runs, a delayed CSS animation (--tune-wait) lifts the
+//    strips by itself, so nothing is ever left covering the photo.
+//  - When it ends the script removes the classes and fires "hero:tuned" on
+//    window; the bell player answers with one ring and its caption.
+//  - localStorage "tune" = "off" skips it (the e2e suite uses this so the
+//    older specs see the plain hero).
+---
+
+<div class="hero__strips" aria-hidden="true">
+  <i style="--i:0"></i>
+  <i style="--i:1"></i>
+  <i style="--i:2"></i>
+  <i style="--i:3"></i>
+  <i style="--i:4"></i>
+  <i style="--i:5"></i>
+  <i style="--i:6"></i>
+</div>
+<canvas class="hero__tune" aria-hidden="true"></canvas>
+
+<style is:global>
+  .hero__strips,
+  .hero__tune {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+  }
+  html.tune-in .hero__strips {
+    display: flex;
+  }
+  .hero__strips i {
+    flex: 1;
+    opacity: 0.92;
+    animation: tune-strip 1.25s cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 70ms + var(--tune-wait, 3.4s));
+  }
+  html.tune-go {
+    --tune-wait: 0.2s;
+  }
+  .hero__strips i:nth-child(1) {
+    background: #e9edf5;
+  }
+  .hero__strips i:nth-child(2) {
+    background: #7fb0ff;
+  }
+  .hero__strips i:nth-child(3) {
+    background: #d4aa55;
+  }
+  .hero__strips i:nth-child(4) {
+    background: #52d1a6;
+  }
+  .hero__strips i:nth-child(5) {
+    background: #b08cff;
+  }
+  .hero__strips i:nth-child(6) {
+    background: #e05f6a;
+  }
+  .hero__strips i:nth-child(7) {
+    background: #1a2030;
+  }
+  @keyframes tune-strip {
+    0%,
+    35% {
+      opacity: 0.92;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-14%);
+    }
+  }
+  html.tune-gl .hero__strips {
+    display: none;
+  }
+  html.tune-gl .hero__tune {
+    display: block;
+  }
+  .hero__tune.is-done {
+    opacity: 0;
+    transition: opacity 0.8s ease-out;
+  }
+  /* The bell waits for the picture, then fades in with its first ring. */
+  html.tune-in .bellp-layer {
+    opacity: 0;
+  }
+  html.tune-done .bellp {
+    animation: tune-bell-in 0.8s ease-out both;
+  }
+  @keyframes tune-bell-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  :root[data-theme='light'] .hero__strips,
+  :root[data-theme='light'] .hero__tune {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__strips,
+    .hero__tune {
+      display: none !important;
+    }
+    html.tune-in .bellp-layer {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { TUNE_FRAG, TUNE_SECONDS, TUNE_FADE_MS } from '../lib/tune-shader.js';
+
+  const html = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const photo = hero?.querySelector<HTMLImageElement>('.hero__photo') ?? null;
+  const canvas = hero?.querySelector<HTMLCanvasElement>('.hero__tune') ?? null;
+  const strips = hero ? Array.from(hero.querySelectorAll<HTMLElement>('.hero__strips i')) : [];
+
+  let finished = false;
+  function finish(fired = false) {
+    if (finished) return;
+    finished = true;
+    html.classList.remove('tune-in', 'tune-go', 'tune-gl');
+    html.classList.add('tune-done');
+    if (!fired) window.dispatchEvent(new CustomEvent('hero:tuned'));
+  }
+
+  // Phones, weak devices, and any failure: the strips lift away by CSS.
+  function cssPath() {
+    html.classList.add('tune-go');
+    const last = strips[strips.length - 1];
+    last?.addEventListener('animationend', () => finish(), { once: true });
+    setTimeout(() => finish(), 4000);
+  }
+
+  function glPath(img: HTMLImageElement): boolean {
+    if (!canvas || !hero) return false;
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+    if (!gl) return false;
+    const sh = (type: number, src: string) => {
+      const o = gl.createShader(type)!;
+      gl.shaderSource(o, src);
+      gl.compileShader(o);
+      return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null;
+    };
+    const vs = sh(
+      gl.VERTEX_SHADER,
+      'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }',
+    );
+    const fs = sh(gl.FRAGMENT_SHADER, TUNE_FRAG);
+    if (!vs || !fs) return false;
+    const pr = gl.createProgram()!;
+    gl.attachShader(pr, vs);
+    gl.attachShader(pr, fs);
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+    gl.useProgram(pr);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    } catch {
+      return false;
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const uRes = gl.getUniformLocation(pr, 'u_res');
+    const uT = gl.getUniformLocation(pr, 'u_t0');
+    gl.uniform1i(gl.getUniformLocation(pr, 'u_tex'), 0);
+    gl.uniform2f(gl.getUniformLocation(pr, 'u_img'), img.naturalWidth, img.naturalHeight);
+
+    const fit = () => {
+      const r = hero.getBoundingClientRect();
+      const d = Math.min(devicePixelRatio || 1, 1.25);
+      canvas.width = Math.max(2, Math.round(r.width * d));
+      canvas.height = Math.max(2, Math.round(r.height * d));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    fit();
+    new ResizeObserver(fit).observe(hero);
+
+    let start = 0;
+    let last = 0;
+    let slow = 0;
+    let frames = 0;
+    let fading = false;
+    let lost = false;
+    canvas.addEventListener('webglcontextlost', () => {
+      lost = true;
+      fadeOut();
+    });
+    function fadeOut() {
+      if (fading) return;
+      fading = true;
+      canvas!.classList.add('is-done');
+      // The hero is revealed now: the bell rings as the canvas fades.
+      window.dispatchEvent(new CustomEvent('hero:tuned'));
+      setTimeout(() => finish(true), TUNE_FADE_MS);
+    }
+    function frame(now: number) {
+      if (lost || fading) return;
+      if (!start) {
+        start = now;
+        last = now;
+      }
+      // A device that cannot hold the frame rate skips to the end.
+      frames++;
+      if (frames > 4 && frames <= 40 && now - last > 50) slow++;
+      last = now;
+      if (slow > 12) return fadeOut();
+      const t = (now - start) / 1000;
+      gl!.uniform2f(uRes, canvas!.width, canvas!.height);
+      gl!.uniform1f(uT, t);
+      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+      if (frames === 1) html.classList.add('tune-gl');
+      if (t >= TUNE_SECONDS) return fadeOut();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return true;
+  }
+
+  function begin() {
+    if (!photo) return cssPath();
+    const wide =
+      matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      innerWidth >= 900 &&
+      html.dataset.fx !== 'lite';
+    let ok = false;
+    if (wide) {
+      try {
+        ok = glPath(photo);
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) cssPath();
+  }
+
+  if (hero && html.classList.contains('tune-in')) {
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      begin();
+    };
+    if (photo && !(photo.complete && photo.naturalWidth > 0)) {
+      photo.addEventListener('load', go, { once: true });
+      photo.addEventListener('error', go, { once: true });
+      setTimeout(go, 3000);
+    } else go();
+  }
+</script>

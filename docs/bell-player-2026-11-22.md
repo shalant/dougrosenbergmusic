@@ -158,3 +158,11 @@ a "Get the album" link, and a ruled list of the tracks, each a play button with 
 - Tests: `src/track-list.test.js` (header parser, formatter, real files' lengths) and
   `e2e/track-list.spec.ts` (list contents, play/pause/switch, bar controls reflected in the list,
   keyboard, tap size, and "no audio, no list").
+
+## Update 2026-12-02: caption, ring, cover badge, fade-in and the pour
+
+The bell now rings once when the hero's tune-in finishes, shows a "Press the horn to hear it"
+caption on a 30 s fade cycle (gone after the first play, hidden where it would not fit), and has a
+play badge twin on the Better Than TV cover. The audio fades in over 2.5 s. On mouse-and-screen
+devices the analyser gained a second, longer FFT node for five frequency bands, which drive
+the ribbon "pour" from the bell into the staff lines. See `docs/hero-tune-in-bell-2026-12-02.md`.

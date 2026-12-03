@@ -1,0 +1,71 @@
+# Hero tune-in, bell caption and the pour (2026-12-02)
+
+Branch `hero-tune-in-bell-2026-12-02`. Built from Doug's picks in the `ui-lab` studies
+(`artifacts/dougrosenbergmusic/hero-exceptional-five-directions.html`, direction 1;
+`hero-tune-in-bell-pour.html`; `hero-phone-tune-in.html`). Context: Doug felt the site was
+not close to the award-winning portfolios in `career-development/docs/DESIGN_REFERENCE_PORTFOLIOS.md`
+and wanted a distinctive first screen without losing phone performance.
+
+## What shipped
+
+| Piece | Where | Who sees it |
+|---|---|---|
+| **Tune-in.** Seven test-card strips (the logo colors) cover the hero and lift away. | `components/HeroTuneIn.astro` | Dark theme, first home-page view per browser session |
+| Desktop version: a small WebGL shader resolves the bars into the photo (about 4.3 s), then fades out. | `lib/tune-shader.js` | Mouse-and-screen, 900px and wider, WebGL available, not lite |
+| Phone version: the same strips lifting by CSS (opacity and transform only, about 1.9 s). | `HeroTuneIn.astro` | Everyone else, and the desktop fallback |
+| **Bell ring and caption.** One ring when the picture settles, then "Press the horn to hear it" with a hairline to the bell, on a 30 s fade cycle, gone for good after the first play. | `components/BellPlayer.astro` | Wherever the bell is visible and the caption has clear space |
+| **Cover badge.** A play mark on the Better Than TV cover that plays track 1 through the bell player and mirrors its state. | `HeroGraded.astro` | Everyone, including phones (the bell often hides there) |
+| **The pour.** Five ribbons leave the rim of the bell, run down the photo and become the staff lines along the bottom; five frequency bands of the real audio drive them. | `lib/bell-pour.js`, `BellPlayer.astro` | Mouse-and-screen only, dark theme, motion allowed |
+| **Slow start.** The audio fades in over 2.5 s; ribbon opacity and bead speed ease up over 5 s. | `bell-pour.js` (`RAMP_SECONDS`, `FADE_IN_SECONDS`) | Mouse-and-screen (audio fade everywhere) |
+
+Idle pour strength is 25% (Doug: "75% muted"), `IDLE_LEVEL` in `lib/bell-pour.js`.
+
+## How it is gated
+
+- An inline script in `BaseLayout.astro`'s `<head>` (home page only) decides before first paint
+  and puts `tune-in` on `<html>`, so the strips are already covering the photo and nothing
+  flashes. It skips: light theme, reduced motion, Save-Data or 3G-or-slower, a channel-change
+  arrival, `localStorage.tune = "off"`, and a repeat view in the same session (`sessionStorage.tuned`).
+- **`?tune` on the address replays it** (`/?tune`).
+- **Never use a backslash in that inline script.** Astro turns `\b` into a backspace character; a
+  regex with it silently broke `?tune` until the e2e test caught it. `tune-in.test.js` pins this.
+- Its sha256 is in `public/_headers` (`npm run verify-csp -- --write`). Done in this branch.
+- The e2e suite sets `tune = "off"` for the older specs (`playwright.config.ts`);
+  `e2e/tune-in.spec.ts` turns it back on for itself.
+
+## Why it is safe for speed
+
+- The real `<img>` stays in the page and the headline stays at full opacity underneath the
+  strips, so the photo still loads, paints and counts as LCP exactly as before. (A fade on the
+  photo or text would have delayed LCP; that is what PR #155 removed on phones.)
+- If the script never runs, the strips lift by themselves after 3.4 s (`--tune-wait`).
+- The shader bails to the end if the first 40 frames run slower than about 20 fps.
+- The pour is desktop only: it needs the bell's position and the analyser, and it is skipped
+  on touch, in `data-fx="lite"`, under reduced motion and in the light theme. Idle it draws at
+  about 30 frames a second on one hero-sized canvas.
+- Measured locally 2026-12-02 (Lighthouse, mobile profile, the strips path): performance 97,
+  LCP 2.5 s, TBT 0, CLS 0; the recorded baseline was 96 to 97 and LCP 2.4 s (docs/todolist.md).
+  **A live PageSpeed run after deploy is still to do.**
+
+## Verified and not verified
+
+- Verified: 115 unit tests, 520 end-to-end specs on desktop Chrome and Pixel 7 (64 skipped by
+  design), lint, `astro check`, `verify-csp`; the tune-in, caption, ring, play, fade-in and pour
+  looked at in desktop Chrome with the real audio.
+- **Not verified:** a real phone (the CSS strips path, the cover badge, iOS silent switch), Firefox
+  and Safari, the 30 s caption over a full cycle, WebGL on a weak GPU, and the live site.
+
+## Deliberate decisions
+
+- Beams (the stage-light version, stashed as "hero-stage-beams-2026-12-02") were judged too busy
+  and dropped; Doug prefers the old color blobs, which are untouched.
+- No cursor-reactive smoke. The smoke from the studies is not in the shader: the hero's own CSS
+  smoke and haze stay underneath.
+- The notes-as-light and smoke pour styles from the study were not built; the ribbons-into-staff
+  style is the one that tells the story ("music leaves the horn and becomes notation").
+- No pour on phones (the bell often sits off the photo and the analyser is skipped on iOS).
+
+## Open
+
+- Real-phone check; live PageSpeed; whether the bell should be a little more visible at rest now
+  that the caption points at it; the ribbons cross Doug's hand (kept faint).
