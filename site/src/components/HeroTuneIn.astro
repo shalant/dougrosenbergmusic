@@ -2,8 +2,11 @@
 // The hero's first-visit "tune-in" (2026-12-02, Doug's pick from the ui-lab
 // studies hero-tune-in-bell-pour.html and hero-phone-tune-in.html): seven
 // test-card bars, in the site's logo colors, lift away to reveal the photo.
-// Once per browser session, dark theme only, never under reduced motion or
-// Save-Data. See docs/hero-tune-in-bell-2026-12-02.md.
+// Once a day per browser, never under reduced motion or Save-Data. Dark gets
+// the full version; light gets a paper version (2026-12-02): the same seven
+// bars in soft inks, always the CSS path, then the print develops up through
+// the paper while a faint wash settles in. See docs/hero-tune-in-bell-2026-12-02.md
+// and docs/light-tune-in-2026-12-02.md.
 //
 // How it works
 //  - An inline script in BaseLayout's <head> (home page only) decides before
@@ -115,9 +118,73 @@
       opacity: 1;
     }
   }
-  :root[data-theme='light'] .hero__strips,
+  /* Light theme (2026-12-02, Doug's pick of options 1 + 4 from the ui-lab study
+     light-mode-five-options.html): the same bars as soft paper inks, CSS only
+     (never the shader), then the print develops and the wash settles in. */
   :root[data-theme='light'] .hero__tune {
     display: none !important;
+  }
+  :root[data-theme='light'] .hero__strips i {
+    opacity: 0.94;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(1) {
+    background: #e4ddd0;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(2) {
+    background: #9db9df;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(3) {
+    background: #d6b676;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(4) {
+    background: #7fbea3;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(5) {
+    background: #b7a2dc;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(6) {
+    background: #d98b92;
+  }
+  :root[data-theme='light'] .hero__strips i:nth-child(7) {
+    background: #3b4255;
+  }
+  /* The print is covered by a sheet of paper while the bars are up, then the
+     sheet fades off (opacity only). The photo itself stays in the page at full
+     opacity underneath, so it loads and paints as normal and LCP is unchanged.
+     If the script never runs, the delayed animation on html.tune-in lifts the
+     sheet by itself, after the bars' own safety lift. */
+  :root[data-theme='light'] .hero__print::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  html.tune-in:root[data-theme='light'] .hero__print::before {
+    opacity: 1;
+    animation: tune-develop 2.4s ease-out both;
+    animation-delay: calc(var(--tune-wait, 3.4s) + 1.9s);
+  }
+  html.tune-done:root[data-theme='light'] .hero__print::before {
+    animation: tune-develop 2.4s ease-out both;
+  }
+  /* The feathered paper patch behind the headline would show as a cream card
+     on top of the bars, so it waits until they have lifted. */
+  :root[data-theme='light'] .hero__content::before {
+    transition: opacity 1s ease;
+  }
+  html.tune-in:root[data-theme='light'] .hero__content::before {
+    opacity: 0;
+  }
+  @keyframes tune-develop {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__strips,
@@ -254,6 +321,7 @@
   function begin() {
     if (!photo) return cssPath();
     const wide =
+      html.dataset.theme !== 'light' &&
       matchMedia('(hover: hover) and (pointer: fine)').matches &&
       innerWidth >= 900 &&
       html.dataset.fx !== 'lite';

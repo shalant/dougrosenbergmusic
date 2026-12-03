@@ -18,8 +18,6 @@ test('the gate script runs only on the home page, before paint, and honors every
   assert.ok(m, 'an inline gate script wrapped in {home && ...}');
   const js = m[1];
   for (const needle of [
-    'dataset.theme',
-    'light',
     'channel-arriving',
     "'tune'",
     "'off'",
@@ -67,8 +65,18 @@ test('if the script never runs the strips still lift away by themselves', () => 
   assert.match(tune, /html\.tune-go \{\s*--tune-wait: 0\.2s;/);
 });
 
-test('light theme and reduced motion never show the tune-in', () => {
-  assert.match(tune, /:root\[data-theme='light'\] \.hero__strips/);
+test('light gets a paper tune-in on the CSS path; reduced motion shows none', () => {
+  // The gate no longer skips light (it did on 2026-12-02; light got its own on 2026-12-02).
+  const gate = /\{home && <script is:inline>(.*?)<\/script>\}/s.exec(layout)[1];
+  assert.ok(!gate.includes('dataset.theme'), 'the gate does not skip light');
+  // Never the shader in light.
+  assert.match(tune, /:root\[data-theme='light'\] \.hero__tune \{\s*display: none !important/);
+  assert.match(tune, /html\.dataset\.theme !== 'light' &&\s*matchMedia/);
+  // Seven paper inks.
+  for (const c of ['#e4ddd0', '#9db9df', '#d6b676', '#7fbea3', '#b7a2dc', '#d98b92', '#3b4255'])
+    assert.ok(tune.includes(c), c);
+  assert.match(tune, /@keyframes tune-develop/);
+  assert.match(tune, /html\.tune-done:root\[data-theme='light'\] \.hero__print::before/);
   assert.match(
     tune,
     /prefers-reduced-motion: reduce\) \{\s*\.hero__strips,\s*\.hero__tune \{\s*display: none !important/,
@@ -136,7 +144,17 @@ test('the pour never runs on touch, in lite mode, under reduced motion, or in th
     assert.ok(ok[1].includes(n), n);
 });
 
-test('the tuned-channel wash stays after the tune-in: static, seven colors, no seam lines, dark only', () => {
+test('light: the wash settles in after the bars, faint, static, behind the type', () => {
+  const m = /:global\(:root\[data-theme='light'\]\) \.hero__wash \{([\s\S]*?)\n {2}\}/.exec(hero);
+  assert.ok(m, 'a light .hero__wash rule');
+  assert.ok((m[1].match(/rgba\(/g) ?? []).length >= 6, 'six tints and a clear seventh');
+  assert.match(m[1], /z-index: -2/);
+  assert.ok(!/animation|mix-blend-mode|filter|backdrop/.test(m[1]), 'only an opacity transition');
+  assert.match(m[1], /transition: opacity/);
+  assert.ok(!/data-theme='light'\]\) \.hero__wash,/.test(hero), 'light no longer hides the wash');
+});
+
+test('the tuned-channel wash stays after the tune-in: static, seven colors, no seam lines', () => {
   const css = /\.hero__wash \{([\s\S]*?)\n  \}/.exec(hero);
   assert.ok(css, 'a .hero__wash rule');
   assert.match(hero, /<div class="hero__wash" aria-hidden="true"><\/div>/);
@@ -149,5 +167,4 @@ test('the tuned-channel wash stays after the tune-in: static, seven colors, no s
     !/animation|mix-blend-mode|filter|backdrop/.test(css[1]),
     'static: nothing to cost on a phone',
   );
-  assert.match(hero, /data-theme='light'\]\) \.hero__wash/);
 });

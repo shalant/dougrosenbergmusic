@@ -32,18 +32,56 @@ test('once a day: a reload goes straight to the hero', async ({ page }) => {
   await expect(page.locator('.hero__strips')).toBeHidden();
 });
 
-test('reduced motion and the light theme never tune in', async ({ browser }) => {
-  const reduced = await browser.newContext({ reducedMotion: 'reduce', colorScheme: 'dark' });
-  const p1 = await reduced.newPage();
-  await p1.goto('/');
-  await expect(p1.locator('html')).not.toHaveClass(/tune-in/);
-  await reduced.close();
+test('reduced motion never tunes in, in either theme', async ({ browser }) => {
+  for (const colorScheme of ['dark', 'light'] as const) {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce', colorScheme });
+    const p = await ctx.newPage();
+    await p.goto('/');
+    await expect(p.locator('html')).not.toHaveClass(/tune-in/);
+    await ctx.close();
+  }
+});
 
-  const light = await browser.newContext({ colorScheme: 'light' });
-  const p2 = await light.newPage();
-  await p2.goto('/');
-  await expect(p2.locator('html')).not.toHaveClass(/tune-in/);
-  await light.close();
+test('light theme: paper bars lift, the print develops, the wash settles in (2026-12-02)', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ colorScheme: 'light' });
+  const page = await ctx.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/tune-in|tune-done/);
+  // The soft second bar, not the dark theme's saturated blue.
+  const bar = await page
+    .locator('.hero__strips i')
+    .nth(1)
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bar).toBe('rgb(157, 185, 223)');
+  // Always the CSS path in light: the shader canvas never shows.
+  await expect(page.locator('.hero__tune')).toBeHidden();
+  await expect(page.locator('html')).not.toHaveClass(/tune-gl/);
+  // The photo stays at full opacity under the bars and the paper sheet (LCP).
+  expect(await page.locator('.hero__photo').evaluate((el) => getComputedStyle(el).opacity)).toBe(
+    '1',
+  );
+  await expect(page.locator('html')).toHaveClass(/tune-done/, { timeout: 15_000 });
+  await expect(page.locator('.hero__strips')).toBeHidden();
+  await expect
+    .poll(
+      () => page.locator('.hero__print').evaluate((el) => getComputedStyle(el, '::before').opacity),
+      { timeout: 10_000 },
+    )
+    .toBe('0');
+  await expect
+    .poll(() => page.locator('.hero__wash').evaluate((el) => getComputedStyle(el).opacity), {
+      timeout: 10_000,
+    })
+    .toBe('1');
+  // Once a day, here too.
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/tune-in/);
+  expect(errors).toEqual([]);
+  await ctx.close();
 });
 
 test('the switch: localStorage tune=off skips it', async ({ page }) => {

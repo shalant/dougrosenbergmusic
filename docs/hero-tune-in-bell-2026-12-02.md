@@ -84,3 +84,7 @@ tint stays. Still on the list if it is still too much: the scan lines. Kept: the
 The live PageSpeed run flagged touch targets on mobile. The badge's 44px box covered the first cover link's
 corner, leaving no 24px circle uncovered. The box is now 32px (the drawn disc is still 26px) and the unit and
 e2e tests pin that. Local Lighthouse accessibility went from 0.96 to 1.00.
+
+## Light theme (2026-12-02, next PR)
+
+Light now has its own paper tune-in and settle: see `docs/light-tune-in-2026-12-02.md`. The dark-only wording above ("light unchanged") is out of date.

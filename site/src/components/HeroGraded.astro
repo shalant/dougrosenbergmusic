@@ -456,7 +456,8 @@ const records = [
      faint colored tint, so the page still feels tuned to a channel. The thin
      lit seams between the bars were removed the same day (Doug: too much). Same seven colors as the tune-in strips (HeroTuneIn.astro). Static
      on purpose: no animation, no blend mode, no blur, so it costs nothing on a
-     phone and is the same on a repeat visit. Dark theme only. */
+     phone and is the same on a repeat visit. Dark; light has its own paper-tinted
+     version (see "Motion on paper" below). */
   .hero__wash {
     position: absolute;
     inset: 0;
@@ -1081,12 +1082,35 @@ const records = [
     isolation: isolate;
   }
 
-  :global(:root[data-theme='light']) .hero__wash,
   :global(:root[data-theme='light']) .hero__haze,
   :global(:root[data-theme='light']) .hero__scan,
   :global(:root[data-theme='light']) .hero__screen-vignette,
   :global(:root[data-theme='light']) .hero__scrim {
     display: none;
+  }
+
+  /* The settle (2026-12-02): the seven bars stay behind the print as a very
+     faint paper tint, under the color blobs and the type. Static. On a tune-in
+     day it fades up after the bars lift (opacity only); otherwise it is just
+     there. Its lower edge fades into the next section. */
+  :global(:root[data-theme='light']) .hero__wash {
+    z-index: -2;
+    background: linear-gradient(
+      90deg,
+      rgba(228, 221, 208, 0.35) 0 calc(100% / 7),
+      rgba(157, 185, 223, 0.16) 0 calc(200% / 7),
+      rgba(214, 182, 118, 0.16) 0 calc(300% / 7),
+      rgba(127, 190, 163, 0.16) 0 calc(400% / 7),
+      rgba(183, 162, 220, 0.16) 0 calc(500% / 7),
+      rgba(217, 139, 146, 0.16) 0 calc(600% / 7),
+      transparent 0
+    );
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+    transition: opacity 1.6s ease;
+  }
+  :global(html.tune-in:root[data-theme='light']) .hero__wash {
+    opacity: 0;
   }
 
   :global(:root[data-theme='light']) .hero__print {
