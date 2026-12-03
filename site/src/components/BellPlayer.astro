@@ -185,6 +185,13 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     border: 1px solid #cf9a4f; border-radius: 50%; pointer-events: none; will-change: transform, opacity;
   }
 
+  /* The pour (see lib/bell-pour.js): a canvas over the photo, under the headline
+     and the bell. Mouse-and-screen devices only; the script creates it. */
+  .bellp-pour { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; }
+  .bellp-pour[data-on] { opacity: 1; }
+  html.tune-in .bellp-pour { visibility: hidden; }
+  :root[data-theme='light'] .bellp-pour { display: none; }
+
   /* ---- the player bar ---- */
   .bellp-bar {
     position: fixed; z-index: 60; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px));
@@ -237,6 +244,7 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
 
 <script>
   import { bellInBox, parsePosition, proximity, createOnsetDetector, BELL } from '../lib/bell-geometry.js';
+  import { createPour, bandBins, bandLevels, FADE_IN_SECONDS, FADE_OUT_SECONDS } from '../lib/bell-pour.js';
 
   type Track = { id: string; title: string; src: string; lo: string | null };
   type Data = { album: string; artist: string; artwork: string; tracks: Track[] };
@@ -260,6 +268,86 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
 
     print.appendChild(layer);
     if (!canHover) layer.dataset.touch = '';
+
+    // ---- the pour (mouse-and-screen devices; see lib/bell-pour.js) ---------
+    // Declared before the bell is placed: place() sizes the canvas.
+    const pour = canHover ? createPour() : null;
+    const pourCv = pour ? document.createElement('canvas') : null;
+    const pctx = pourCv ? pourCv.getContext('2d') : null;
+    if (pourCv) {
+      pourCv.className = 'bellp-pour';
+      pourCv.setAttribute('aria-hidden', 'true');
+      hero.insertBefore(pourCv, hero.querySelector('.hero__content'));
+    }
+    const rawBuf = new Float32Array(5);
+    let pourRaf = 0;
+    let pourLast = 0;
+    let playedAt = 0;
+    let pourW = 0;
+    let pourH = 0;
+    let mx0 = -1;
+    let my0 = -1;
+    function sizePour() {
+      if (!pour || !pourCv || !pctx) return;
+      const r = hero!.getBoundingClientRect();
+      const d = Math.min(devicePixelRatio || 1, 1.25);
+      const w = Math.round(r.width);
+      const h = Math.round(r.height);
+      if (w === pourW && h === pourH) return;
+      pourW = w;
+      pourH = h;
+      pourCv.width = Math.round(w * d);
+      pourCv.height = Math.round(h * d);
+      pctx.setTransform(d, 0, 0, d, 0, 0);
+      mx0 = -1; // new size: rebuild the paths and drop the beads
+    }
+    // The ribbons start at the rim of the bell, wherever the photo's drift has
+    // put it, so the mouth is read from the button's box each frame and the
+    // paths are rebuilt only when it has moved.
+    function syncMouth() {
+      const br = bell!.getBoundingClientRect();
+      const hr = hero!.getBoundingClientRect();
+      const x = br.left + br.width / 2 - hr.left;
+      const y = br.top + br.height / 2 - hr.top;
+      const moved = mx0 < 0 || Math.abs(x - mx0) > 0.5 || Math.abs(y - my0) > 0.5;
+      if (!moved) return;
+      const fresh = mx0 < 0;
+      mx0 = x;
+      my0 = y;
+      const lr = layer!.getBoundingClientRect();
+      const ue = u * (layer!.clientWidth > 0 ? lr.width / layer!.clientWidth : 1);
+      pour!.layout(pourW, pourH, { x, y, rx: ue * 4.4, ry: ue * 1.9, rot: (BELL.tiltDeg * Math.PI) / 180 }, !fresh);
+    }
+    function pourOk() {
+      return !!pour && canHover && !calm() && inView && !document.hidden && html.dataset.theme !== 'light' && !layer!.hasAttribute('data-off') && !html.classList.contains('tune-in');
+    }
+    function pourTick(now: number) {
+      pourRaf = 0;
+      if (!pourOk()) return void pourCv!.removeAttribute('data-on');
+      pourRaf = requestAnimationFrame(pourTick);
+      const gap = now - pourLast;
+      if (!playing && gap < 32) return; // idle runs at about 30 frames a second
+      pourLast = now;
+      syncMouth();
+      let raw: Float32Array | null = null;
+      if (playing && graph) {
+        graph.fa.getByteFrequencyData(graph.fbuf);
+        raw = bandLevels(graph.fbuf, graph.bins, rawBuf);
+      }
+      pour!.frame(pctx!, { t: now / 1000, dt: Math.min(0.05, gap / 1000), playing, playedFor: (now - playedAt) / 1000, raw, fade: 1 });
+      pourCv!.setAttribute('data-on', '');
+      // Nothing shows until play (and after the soft fade-out): stop drawing.
+      // setPlaying() wakes the loop again.
+      if (!playing && pour!.level <= 0.001) {
+        cancelAnimationFrame(pourRaf);
+        pourRaf = 0;
+      }
+    }
+    // Deferred a frame so it can be called from place() before the rest of the
+    // script has run.
+    function pourKick() {
+      if (pour && !pourRaf) pourRaf = requestAnimationFrame(pourTick);
+    }
 
     // ---- where the bell is -------------------------------------------------
     let u = 10;
@@ -293,9 +381,8 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       let ok = mx > h.left + 28 && mx < h.right - 28 && my > h.top + 28 && my < h.bottom - 28;
       // Under the headline? Compare with the real text lines and buttons, not the
       // full-width block they sit in (on a phone that block spans the screen).
-      if (ok) {
-        const pad = 6;
-        const hits = (t: DOMRect) => t.width > 0 && r.left - pad < t.right && r.right + pad > t.left && r.top - pad < t.bottom && r.bottom + pad > t.top;
+      const overText = (box: DOMRect, pad: number) => {
+        const hits = (t: DOMRect) => t.width > 0 && box.left - pad < t.right && box.right + pad > t.left && box.top - pad < t.bottom && box.bottom + pad > t.top;
         for (const el of hero!.querySelectorAll<HTMLElement>('.hero__name, .hero__title, .hero__ctas .cta, .hero__records-row')) {
           let rects: DOMRect[];
           if (el.matches('.hero__name, .hero__title')) {
@@ -303,13 +390,14 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
             range.selectNodeContents(el);
             rects = Array.from(range.getClientRects());
           } else rects = [el.getBoundingClientRect()];
-          if (rects.some(hits)) {
-            ok = false;
-            break;
-          }
+          if (rects.some(hits)) return true;
         }
-      }
+        return false;
+      };
+      if (ok && overText(r, 6)) ok = false;
       if (ok && photo!.offsetWidth > 0) layer!.removeAttribute('data-off');
+      sizePour();
+      pourKick();
     }
     const placeSoon = () => requestAnimationFrame(place);
     const ready = () => {
@@ -331,6 +419,45 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     let idx = 0;
     let playing = false;
     let loaded = -1;
+    // Press play and the music fades in (FADE_IN_SECONDS, 2026-12-02) instead of
+    // starting at full volume. Volume is a no-op on iOS, which is harmless.
+    // Pause and stop fade the music out over FADE_OUT_SECONDS (2026-12-02): the
+    // buttons and the ribbons answer at once, the sound tails off, then the
+    // element really pauses. Pressing play mid-fade picks up from the current
+    // volume instead of jumping.
+    let fadeTimer = 0;
+    let fadeOutTimer = 0;
+    let starting = false;
+    function fadeIn(from = 0) {
+      clearInterval(fadeTimer);
+      clearInterval(fadeOutTimer);
+      fadeOutTimer = 0;
+      audio.volume = from;
+      const t0 = performance.now();
+      fadeTimer = window.setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / (FADE_IN_SECONDS * 1000));
+        audio.volume = from + (1 - from) * (k * k * (3 - 2 * k));
+        if (k >= 1) {
+          clearInterval(fadeTimer);
+          fadeTimer = 0;
+        }
+      }, 50);
+    }
+    function fadeOutThen(done: () => void) {
+      clearInterval(fadeTimer);
+      clearInterval(fadeOutTimer);
+      const v0 = audio.volume;
+      const t0 = performance.now();
+      fadeOutTimer = window.setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / (FADE_OUT_SECONDS * 1000));
+        audio.volume = v0 * (1 - k * k * (3 - 2 * k));
+        if (k >= 1) {
+          clearInterval(fadeOutTimer);
+          fadeOutTimer = 0;
+          done();
+        }
+      }, 40);
+    }
 
     const q = <T extends HTMLElement>(s: string) => bar.querySelector<T>(s)!;
     const elTitle = q('[data-title]');
@@ -378,7 +505,9 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       }
     }
     function setPlaying(p: boolean) {
+      const was = playing;
       playing = p;
+      if (!p) clearInterval(fadeTimer);
       if (p) {
         layer!.setAttribute('data-playing', '');
         bar!.setAttribute('data-playing', '');
@@ -390,25 +519,47 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = p ? 'playing' : 'paused';
       if (p) {
         ping(0.34, 2800); // the press: one ring straight away
+        if (!was) playedAt = performance.now();
         kick();
+        pourKick();
       }
     }
     function play() {
       if (loaded !== idx) load(idx);
       bar!.hidden = false;
       ensureGraph();
+      if (!playing) fadeIn(audio.paused ? 0 : audio.volume);
+      starting = true;
       audio.play().then(
-        () => setPlaying(true),
         () => {
+          starting = false;
+          setPlaying(true);
+        },
+        (err: unknown) => {
+          starting = false;
           setPlaying(false);
-          elStatus.textContent = 'This track could not be played. Try again, or use the Listen section below.';
+          // A pause during startup aborts the request on purpose: not an error.
+          if ((err as DOMException | undefined)?.name !== 'AbortError') elStatus.textContent = 'This track could not be played. Try again, or use the Listen section below.';
         },
       );
     }
     function pause() {
-      audio.pause();
       setPlaying(false);
+      // Still starting (the play request has not answered): cut now, which aborts
+      // the request, so its late answer cannot flip the button back to playing.
+      if (starting || audio.paused || calmAudio()) {
+        audio.pause();
+        audio.volume = 1;
+        return;
+      }
+      fadeOutThen(() => {
+        audio.pause();
+        audio.volume = 1;
+      });
     }
+    // No fade when there is nothing to fade (never started) or the tab is hidden
+    // (timers are throttled there, so the sound would hang on).
+    const calmAudio = () => document.hidden;
     const toggle = () => (playing ? pause() : play());
 
     audio.addEventListener('loadedmetadata', () => {
@@ -506,7 +657,7 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     }
 
     // Loudness for the rings. Desktop only: see the note at the top.
-    type Graph = { an: AnalyserNode; buf: Uint8Array<ArrayBuffer> };
+    type Graph = { an: AnalyserNode; buf: Uint8Array<ArrayBuffer>; fa: AnalyserNode; fbuf: Uint8Array<ArrayBuffer>; bins: number[][] };
     let graph: Graph | null = null;
     let graphFailed = false;
     function ensureGraph() {
@@ -524,9 +675,15 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
             if (ctx.state !== 'running') return void ctx.close();
             const an = ctx.createAnalyser();
             an.fftSize = 1024;
-            ctx.createMediaElementSource(audio).connect(an);
+            const src = ctx.createMediaElementSource(audio);
+            src.connect(an);
             an.connect(ctx.destination);
-            graph = { an, buf: new Uint8Array(an.fftSize) };
+            // A second analyser, longer and smoother, for the pour's five bands.
+            const fa = ctx.createAnalyser();
+            fa.fftSize = 2048;
+            fa.smoothingTimeConstant = 0.5;
+            src.connect(fa);
+            graph = { an, buf: new Uint8Array(an.fftSize), fa, fbuf: new Uint8Array(fa.frequencyBinCount), bins: bandBins(ctx.sampleRate, fa.fftSize) };
           },
           () => void ctx.close(),
         );
@@ -566,10 +723,28 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       }, 5200);
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
-      if (inView) kick();
-      else setNear(0);
+      if (inView) {
+        kick();
+        pourKick();
+      } else setNear(0);
     }).observe(hero);
     document.addEventListener('visibilitychange', kick);
+    document.addEventListener('visibilitychange', pourKick);
+
+    // ---- first impression: one ring after the tune-in ----------------------
+    // HeroTuneIn.astro fires "hero:tuned" as the picture settles: the bell rings
+    // once and the pour wakes up. (A fading text caption beside the bell was
+    // built and removed on 2026-12-02: Doug found the hero too much.)
+    if (html.classList.contains('tune-in')) {
+      window.addEventListener(
+        'hero:tuned',
+        () => {
+          setTimeout(() => ping(0.5, 2600), 250);
+          setTimeout(pourKick, 1000);
+        },
+        { once: true },
+      );
+    }
 
     // ---- the pointer: focus grows as the mouse closes in -------------------
     function setNear(n: number, px = 0, py = 0) {

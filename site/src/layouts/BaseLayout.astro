@@ -81,6 +81,14 @@ const websiteSchema = {
 		    PageChannel.astro explains the whole hand-off. Its sha256 is in
 		    public/_headers too. */}
 		<script is:inline>(function(){try{var s=sessionStorage,t=+s.getItem('channel-in');s.removeItem('channel-in');if(t&&Date.now()-t<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('channel-arriving')}catch(e){}})();</script>
+		{/* First visit to the home page today (2026-12-02; once a day, Doug's pick): decide the
+		    hero's tune-in before first paint, so the test-card strips are already
+		    covering the photo and nothing flashes. Dark theme only, and not under
+		    reduced motion, Save-Data or a slow connection, not when arriving from
+		    a channel change, and not when localStorage tune is "off" (the e2e suite
+		    sets that). HeroTuneIn.astro explains the rest. Its sha256 is in
+		    public/_headers too. */}
+		{home && <script is:inline>(function(){try{var d=document.documentElement;if(d.dataset.theme==='light'||d.classList.contains('channel-arriving')||localStorage.getItem('tune')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')))return;var k=new Date().toDateString(),s=localStorage;if(s.getItem('tuned')===k&&location.search.indexOf('tune')<0)return;s.setItem('tuned',k);d.classList.add('tune-in')}catch(e){}})();</script>}
 		{/* The two faces the hero headline and body use start downloading now
 		    rather than when the stylesheet is parsed (about 0.5s sooner on a
 		    slow link, measured 2026-11-20), so the text settles before the user
