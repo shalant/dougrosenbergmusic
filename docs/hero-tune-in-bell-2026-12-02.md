@@ -78,3 +78,9 @@ tint stays. Still on the list if it is still too much: the scan lines. Kept: the
 
 - Real-phone check; live PageSpeed; the bell is very faint at rest and the caption that pointed at it is gone (the cover badge and the ring
   at the end of the tune-in are now its only hints); the ribbons cross Doug's hand (kept faint).
+
+## Cover badge size (2026-12-02, after merge)
+
+The live PageSpeed run flagged touch targets on mobile. The badge's 44px box covered the first cover link's
+corner, leaving no 24px circle uncovered. The box is now 32px (the drawn disc is still 26px) and the unit and
+e2e tests pin that. Local Lighthouse accessibility went from 0.96 to 1.00.

@@ -58,8 +58,9 @@ test('the cover badge plays the first track through the bell player', async ({ p
   if (!(await hasPlayer(page))) test.skip(true, 'no audio in this build');
   const badge = page.locator('.hero__badge');
   const box = (await badge.boundingBox())!;
-  expect(box.width).toBeGreaterThanOrEqual(43);
-  expect(box.height).toBeGreaterThanOrEqual(43);
+  // 32px: a 44px box covered the cover link's corner and failed Lighthouse's touch-target check.
+  expect(box.width).toBeGreaterThanOrEqual(31);
+  expect(box.height).toBeGreaterThanOrEqual(31);
   await expect(badge).toHaveAttribute('aria-label', /^Play /);
   await badge.click();
   await expect(page.locator('.bellp-bar')).toBeVisible();

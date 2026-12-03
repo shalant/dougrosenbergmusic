@@ -821,4 +821,38 @@ Not counted: the desktop bell button being nearly invisible at rest (documented 
 | 2026-11-24 | good cop | live, `master` at 198aee7, dark | about 95 | Track list; first real-phone report |
 | 2026-11-24 | good cop | same, light | about 94 | Same |
 | 2026-11-24 | bad cop | same, dark | about 89 | Contact column, blank viewer, long phone page, wrong domain in footer |
-| 2026-11-24 | bad cop | same, light | about 90 | Same |
+| 2026-11-24 | bad cop | same, light | about 90 | Same |
+
+## Re-score, 2026-12-02 (branch `ui-rescore-2026-12-02`)
+
+Reviewer: Claude, the same model that built the hero work being scored, so allow about three points either way.
+**Viewed:** the live home page (`master` at 552d7a6, PR #157 merged) at 1536 wide, dark theme only: the hero
+after a `/?tune` replay (resting state), then Recordings, Highlights, Sheet Music and the FAQ/Contact junction.
+Phone emulation (Pixel 7, iPhone 14) of the tune-in and cover badge was seen on a local build the same day.
+**Not viewed:** the live tune-in itself in motion, light theme, a real phone, Safari, Firefox, the archive pages,
+the player bar on the live site. Light scores are carried over, not re-measured.
+
+**Good cop: dark about 96, light about 94** (was 95 / 94). The hero gains a memorable first-visit moment (the
+tune-in, tied to the Better Than TV name and the logo colors) and settles into a calm resting state after the
+cuts Doug asked for (caption, idle ribbons and wash seams removed). Credit is held back where it can't be
+earned yet: mobile stays at 14 of 15 until the new hero is seen on a real phone, and the light theme has none of
+it.
+
+**Bad cop: dark about 90, light about 90** (was 89 / 90). "Forgettable" improves in dark, but a stranger who
+visits twice in a day does not see the tune-in again (it plays once a day). What costs:
+1. **The light theme has no tune-in, wash or pour**, so it reads plainer than dark (next PR).
+2. **The bell is faint at rest and its caption was removed**, so the cover badge and the end-of-tune-in ring are
+   the only hints that the hero plays music.
+3. **The sheet-music viewer is still a large blank staff panel** until a piece is picked (desktop).
+4. **The phone page is still very long**, and the Highlights school list is a long column on phones.
+5. **Motion is unverified on a device.**
+
+Not counted: the once-a-day tune-in and the removal of the caption are deliberate (`docs/hero-tune-in-bell-2026-12-02.md`).
+
+| Date | Lens | Build scored | Score | What changed or cost points |
+|---|---|---|---|---|
+| 2026-12-02 | good cop | live, `master` at 552d7a6, dark | about 96 | Tune-in, wash, badge, play-time pour; mobile not yet seen on a device |
+| 2026-12-02 | good cop | same, light | about 94 | Carried over; light unchanged |
+| 2026-12-02 | bad cop | same, dark | about 90 | Tune-in is memorable; bell hint faint, viewer blank, long phone page |
+| 2026-12-02 | bad cop | same, light | about 90 | Carried over; plainer next to dark |
+
