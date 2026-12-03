@@ -61,7 +61,6 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
             </span>
           </span>
         </button>
-        <span class="bellp-cap" aria-hidden="true">Press the horn to hear it</span>
       </div>
 
       <section id="bellp-bar" class="bellp-bar" aria-label="Music player" hidden>
@@ -186,29 +185,6 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     border: 1px solid #cf9a4f; border-radius: 50%; pointer-events: none; will-change: transform, opacity;
   }
 
-  /* The caption (2026-12-02): plain words and a hairline pointing at the bell,
-     so a first-time visitor knows the horn is a button. It fades in and out on
-     a 30 s cycle (opacity only), starts once the picture has settled, and is
-     gone for good after the first play. Hidden when it would not fit clear of
-     the headline (the script sets data-cap-off), in the light theme, and where
-     the bell itself is hidden. */
-  .bellp-cap {
-    position: absolute; z-index: 1; width: max-content; white-space: nowrap; transform: translateX(-100%); opacity: 0; pointer-events: none;
-    font-family: var(--font-display); font-style: italic; font-size: max(13px, calc(var(--u) * 1.45)); line-height: 1.2;
-    color: var(--text); text-shadow: 0 1px 8px #000;
-  }
-  .bellp-cap::after {
-    content: ''; position: absolute; left: calc(100% + var(--u) * 0.4); top: 62%; width: calc(var(--u) * 6.8); height: 1px;
-    background: rgba(233, 237, 245, 0.55); transform-origin: 0 0; transform: rotate(57deg);
-  }
-  .bellp-layer[data-cap]:not([data-playing], [data-played], [data-cap-off]) .bellp-cap { animation: bellp-cap 30s ease-in-out infinite; }
-  @keyframes bellp-cap { 0% { opacity: 0; } 12% { opacity: 0.9; } 48% { opacity: 0.9; } 60% { opacity: 0; } 100% { opacity: 0; } }
-  :root[data-theme='light'] .bellp-cap { display: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .bellp-layer[data-cap]:not([data-playing], [data-played], [data-cap-off]) .bellp-cap { animation: none; opacity: 0.9; }
-  }
-  :root[data-fx='lite'] .bellp-layer[data-cap]:not([data-playing], [data-played], [data-cap-off]) .bellp-cap { animation: none; opacity: 0.9; }
-
   /* The pour (see lib/bell-pour.js): a canvas over the photo, under the headline
      and the bell. Mouse-and-screen devices only; the script creates it. */
   .bellp-pour { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; }
@@ -281,9 +257,8 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
   const layer = root?.querySelector<HTMLElement>('.bellp-layer') ?? null;
   const bell = layer?.querySelector<HTMLButtonElement>('.bellp') ?? null;
   const bar = root?.querySelector<HTMLElement>('.bellp-bar') ?? null;
-  const cap = layer?.querySelector<HTMLElement>('.bellp-cap') ?? null;
 
-  if (root && hero && print && photo && layer && bell && bar && cap) {
+  if (root && hero && print && photo && layer && bell && bar) {
     const data = JSON.parse(root.dataset.bellp ?? '{}') as Data;
     const list = data.tracks;
     const html = document.documentElement;
@@ -361,6 +336,12 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       }
       pour!.frame(pctx!, { t: now / 1000, dt: Math.min(0.05, gap / 1000), playing, playedFor: (now - playedAt) / 1000, raw, fade: 1 });
       pourCv!.setAttribute('data-on', '');
+      // Nothing shows until play (and after the soft fade-out): stop drawing.
+      // setPlaying() wakes the loop again.
+      if (!playing && pour!.level <= 0.001) {
+        cancelAnimationFrame(pourRaf);
+        pourRaf = 0;
+      }
     }
     // Deferred a frame so it can be called from place() before the rest of the
     // script has run.
@@ -415,11 +396,6 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       };
       if (ok && overText(r, 6)) ok = false;
       if (ok && photo!.offsetWidth > 0) layer!.removeAttribute('data-off');
-      // The caption sits up and to the left of the bell. It needs clear space.
-      cap!.style.left = `${(cx - u * 8).toFixed(1)}px`;
-      cap!.style.top = `${(cy - u * 10).toFixed(1)}px`;
-      const cr = cap!.getBoundingClientRect();
-      layer!.toggleAttribute('data-cap-off', !(ok && cr.left > h.left + 8 && cr.right < h.right && cr.top > h.top + 70 && !overText(cr, 8)));
       sizePour();
       pourKick();
     }
@@ -543,10 +519,7 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = p ? 'playing' : 'paused';
       if (p) {
         ping(0.34, 2800); // the press: one ring straight away
-        if (!was) {
-          playedAt = performance.now();
-          layer!.setAttribute('data-played', ''); // the caption has done its job
-        }
+        if (!was) playedAt = performance.now();
         kick();
         pourKick();
       }
@@ -758,22 +731,20 @@ const data = JSON.stringify({ album, artist, artwork, tracks: playable.map(({ id
     document.addEventListener('visibilitychange', kick);
     document.addEventListener('visibilitychange', pourKick);
 
-    // ---- first impressions: the ring and the caption after the tune-in -----
-    // HeroTuneIn.astro fires "hero:tuned" as the picture settles. The bell rings
-    // once, the caption starts its cycle, and the pour wakes up. With no tune-in
-    // (a return visit, light theme, reduced motion) the caption just starts.
-    const startCap = () => layer!.setAttribute('data-cap', '');
+    // ---- first impression: one ring after the tune-in ----------------------
+    // HeroTuneIn.astro fires "hero:tuned" as the picture settles: the bell rings
+    // once and the pour wakes up. (A fading text caption beside the bell was
+    // built and removed on 2026-12-02: Doug found the hero too much.)
     if (html.classList.contains('tune-in')) {
       window.addEventListener(
         'hero:tuned',
         () => {
           setTimeout(() => ping(0.5, 2600), 250);
-          setTimeout(startCap, 900);
           setTimeout(pourKick, 1000);
         },
         { once: true },
       );
-    } else setTimeout(startCap, 1500);
+    }
 
     // ---- the pointer: focus grows as the mouse closes in -------------------
     function setNear(n: number, px = 0, py = 0) {

@@ -6,8 +6,9 @@
 // canvas drawing. BellPlayer.astro owns the loop and the audio.
 //
 // Decisions worth keeping:
-//  - Idle is 25% of full strength (Doug asked for the not-playing state to be
-//    75% muted, 2026-12-02).
+//  - Idle shows nothing (2026-12-02). It was 25% of full strength for a few
+//    hours (Doug: "75% muted"), then Doug found the whole hero too much and the
+//    idle ribbons went entirely; they appear when play is pressed.
 //  - Pressing play does not snap to full: the ribbons ease up over RAMP_SECONDS
 //    (speed and opacity together), and BellPlayer fades the audio in over
 //    FADE_IN_SECONDS (Doug, 2026-12-02).
@@ -22,7 +23,7 @@ export const BANDS = [
   [4000, 10000],
 ];
 export const LINES = BANDS.length;
-export const IDLE_LEVEL = 0.25;
+export const IDLE_LEVEL = 0;
 export const RAMP_SECONDS = 5;
 export const FADE_IN_SECONDS = 2.5;
 export const FADE_OUT_SECONDS = 1.2;
@@ -174,6 +175,7 @@ export function createPour() {
       if (!paths.length || fade <= 0) return;
       since = playing ? playedFor : null;
       level = nextLevel(level, since, dt);
+      if (level <= 0.001 && !playing) return; // nothing to draw (canvas already cleared)
       for (let k = 0; k < LINES; k++) {
         const r = playing ? (raw ? raw[k] : 0.35 + 0.25 * Math.sin(t * (1.1 + 0.4 * k) + k)) : 0;
         peak[k] = Math.max(r, peak[k] * 0.9985);

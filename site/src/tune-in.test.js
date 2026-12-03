@@ -104,17 +104,19 @@ test('the cover badge exists only when the player does, and hands off to the bel
   assert.match(hero, /44px/);
 });
 
-test('the bell: caption cycle is 30 s and opacity-only, ring on hero:tuned, audio fades in', () => {
-  assert.match(bell, /animation: bellp-cap 30s ease-in-out infinite/);
-  const kf = /@keyframes bellp-cap \{([^}]*\}[^}]*\}[^}]*\}[^}]*\})/.exec(bell);
-  assert.ok(kf);
-  assert.ok(!/transform|scale|translate/.test(kf[1]));
+test('the bell: one ring on hero:tuned, no caption, audio fades in and out', () => {
   assert.match(bell, /'hero:tuned'/);
-  assert.match(bell, /setAttribute\('data-played', ''\)/);
+  // Doug found the hero too much (2026-12-02): the "Press the horn to hear it" caption is gone.
+  assert.ok(!/bellp-cap|data-cap|startCap|Press the horn/.test(bell), 'the caption stays removed');
   assert.match(bell, /FADE_IN_SECONDS/);
   assert.match(bell, /if \(!playing\) fadeIn\(/);
   assert.match(bell, /fadeOutThen\(/);
   assert.ok(!/stopFade/.test(bell));
+});
+
+test('idle shows no ribbons and the pour loop stops until play is pressed', () => {
+  assert.match(bell, /!playing && pour!\.level <= 0\.001/);
+  assert.match(bell, /cancelAnimationFrame\(pourRaf\)/);
 });
 
 test('the pour never runs on touch, in lite mode, under reduced motion, or in the light theme', () => {

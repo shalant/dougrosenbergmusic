@@ -21,8 +21,8 @@ test('five bands, one per staff line, low to high', () => {
   for (let i = 1; i < BANDS.length; i++) assert.ok(BANDS[i][0] >= BANDS[i - 1][0]);
 });
 
-test('Doug asked for the idle pour to be 75% muted, and for a slow start (2026-12-02)', () => {
-  assert.equal(IDLE_LEVEL, 0.25);
+test('idle shows no ribbons (2026-12-02: the hero was too much), and the start is slow', () => {
+  assert.equal(IDLE_LEVEL, 0);
   assert.ok(RAMP_SECONDS >= 3, 'the ribbons take a few seconds to reach full strength');
   assert.ok(FADE_IN_SECONDS >= 1.5, 'the audio fades in rather than starting at full volume');
   assert.ok(
