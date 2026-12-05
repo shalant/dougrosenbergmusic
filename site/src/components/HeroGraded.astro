@@ -1274,7 +1274,10 @@ const records = [
       padding-top: 6rem;
     }
     :global(:root[data-theme='light']) .hero__photo {
-      height: clamp(280px, 50svh, 460px);
+      /* What is left of the screen after the text, buttons and record covers
+         (about 28.5rem), so the covers are not cut by the fold on a tall
+         phone (2026-12-05). Short phones keep 280px; covers sit below. */
+      height: clamp(280px, calc(100svh - 28.5rem), 460px);
     }
   }
 

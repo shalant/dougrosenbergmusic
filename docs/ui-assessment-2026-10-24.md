@@ -894,3 +894,42 @@ been seen on a real device.
 5. Motion on a real device: still open, only Doug can check it.
 
 Tests: `src/polish.test.js`, `e2e/polish.spec.ts`.
+
+## Re-score, 2026-12-05 (branch `ui-rescore-2026-12-05`)
+
+Reviewer: Claude, the same model that built the work being scored, so allow about three points either way.
+**Viewed:** the live home page (`master` at d1cb7fd, after PR #161, #162 and #163), 1440x900 and a Pixel 7
+emulation, dark and light, as reduced-motion hero shots and screen-by-screen contact sheets; stills of the light
+nav hover and the dark button hover. **Not viewed:** any motion, a real phone, Safari, Firefox, the archive
+pages, the player bar, the graded effects under real load, keyboard states.
+
+**Good cop: dark about 96, light about 96** (was 96 / 95). Light's wash is now soft with no banding, and its ink
+button ties to the photo. The bell shows at rest, the empty sheet-music viewer offers a way in, and the phone
+lists start short. Mobile stays at 14 of 15: no real-device report on these changes yet. The graded effects earn
+nothing here until they are seen working.
+
+**Bad cop: dark about 91, light about 92** (was 90 / 91). What costs:
+1. **The Contact portrait runs below the form** on desktop, leaving the right side empty at the end of the page.
+2. **The phone page is still very long** (about 14,000px).
+3. **The sheet-music viewer is still mostly blank** on desktop, now with a button in it.
+4. **Dark: the pastel button is the brightest thing in the hero** and competes with the face.
+5. **Light: three accents meet at the buttons** (ink primary, brass outline, green subtitle).
+6. **Light phone: the record covers are cut off at the bottom of the first screen.**
+7. **Motion is unverified on a device.**
+
+| Date | Lens | Build scored | Score | What changed or cost points |
+|---|---|---|---|---|
+| 2026-12-05 | good cop | live, `master` at d1cb7fd, dark | about 96 | Bell visible at rest; no area moved enough to change the total |
+| 2026-12-05 | good cop | same, light | about 96 | Soft wash, ink button |
+| 2026-12-05 | bad cop | same, dark | about 91 | Contact column, long phone page, bright button |
+| 2026-12-05 | bad cop | same, light | about 92 | Contact column, long phone page, three accents |
+
+### Fixed after the 2026-12-05 score (not re-scored)
+
+Doug reported the same day that the site looks great on their phone (first real-device report of the button, nav and effects changes; mobile credit to be reconsidered at the next score).
+
+1. Contact portrait now takes the height the form leaves, ending level with the Send button.
+2. Light phone: the photo is sized from the screen height so the record covers fit on tall phones. Phones shorter than about 700px still put them below the fold.
+3. Dark hero button: all four colors deepened so it competes less with the face.
+
+Tests: `site/e2e/layout-fixes.spec.ts`.

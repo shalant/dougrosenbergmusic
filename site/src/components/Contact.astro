@@ -174,7 +174,11 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
       gap: clamp(3rem, 6vw, 6rem);
-      align-items: start;
+      align-items: stretch;
+    }
+    .contact__intro {
+      display: flex;
+      flex-direction: column;
     }
   }
 
@@ -206,20 +210,29 @@
     width: min(100%, 420px);
   }
 
+  /* The portrait takes whatever height the form leaves (2026-12-05): at its
+     own 4:5 it ran about 220px past the form and left the right side empty.
+     flex-basis 0 and an absolute image keep it from adding to the row's
+     height; the bottom margin lines it up with the Send button, above the
+     empty status line. */
   @media (min-width: 900px) {
     .contact__photo-wrap {
       display: block;
+      flex: 1 1 0;
+      min-height: 11rem;
+      margin-bottom: 2.2rem;
     }
   }
 
   .contact__photo {
     display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
+    height: 100%;
     object-fit: cover;
     /* grade baked into formal-graded.jpg (scripts/bake-photo-grades.mjs) */
-    object-position: 40% 25%;
+    object-position: 40% 0%;
     border-radius: 2px;
   }
 
