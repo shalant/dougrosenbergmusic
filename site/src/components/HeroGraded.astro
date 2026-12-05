@@ -953,7 +953,21 @@ const records = [
      still: the haze layers hold their starting positions, smoke shape a is
      frozen and b dropped. data-live="false" (hero scrolled out of view or tab
      hidden) pauses the drift to save battery. ?fx=lite and ?fx=full force
-     either state. */
+     either state, as does ?fx=less. */
+  /* The middle step (2026-12-04, lib/fx-grade.js): the smoke keeps moving;
+     the scan lines go and the haze glows and color cycling freeze where they
+     are. Paused rather than removed, so nothing jumps. */
+  .hero[data-fx='less'] .hero__scan,
+  .hero[data-fx='lite'] .hero__scan {
+    display: none;
+  }
+  .hero[data-fx='less'] .haze-blob {
+    animation-play-state: paused;
+  }
+  /* path keeps running, hue-cycle (listed second) stops */
+  .hero[data-fx='less'][data-live='true'] .hue-blob {
+    animation-play-state: running, paused;
+  }
   .hero[data-fx='lite'] .haze-blob,
   .hero[data-fx='lite'] .hue-blob,
   .hero[data-fx='lite'] .hero__main {
@@ -1310,6 +1324,8 @@ const records = [
 
 <script>
   // Adaptive motion (2026-10-30): see the data-fx comment in the style block.
+  import { WINDOW_MS, REST_MS, NAMES, judge, step } from '../lib/fx-grade.js';
+
   type NavExtras = Navigator & {
     connection?: { saveData?: boolean; effectiveType?: string };
     deviceMemory?: number;
@@ -1376,46 +1392,56 @@ const records = [
     }).observe(hero);
     document.addEventListener('visibilitychange', syncLive);
 
-    // Frame-rate watchdog: after load, count frames in 2.5s windows. A window is
-    // bad when more than 40% of its frames run over 50ms, and two bad windows in
-    // a row settle the hero to lite (for this page view only). One bad window is
-    // usually load-time work, a busy tab or a coffee-shop network hiccup, so it
-    // isn't enough. A frame gap over 1s means the tab was throttled, not slow,
-    // and restarts the window. Skipped under reduced motion, when forced, once
-    // already lite, and on machines with 8+ cores, where a slow stretch is a
-    // blip and not the hardware.
-    if (!reduced && forced === null && hero.dataset.fx !== 'lite' && !(navigator.hardwareConcurrency >= 8)) {
-      let badWindows = 0;
-      const watch = () => {
+    // ?fx=less previews the middle step.
+    if (forced === 'less' && hero.dataset.fx !== 'lite') {
+      hero.dataset.fx = 'less';
+      document.documentElement.dataset.fx = 'less';
+    }
+
+    // Frame-rate watchdog (rules in lib/fx-grade.js): sample a window, rest,
+    // repeat, for as long as there is a step left to take. Verdicts last for
+    // this page view only. Skipped under reduced motion, when forced, and once
+    // already lite. It waits out the first-visit tune-in and hidden tabs, and a
+    // frame gap over 1s means a throttled tab, so that window is thrown away.
+    if (!reduced && forced === null && hero.dataset.fx !== 'lite') {
+      let state = { level: 0, run: 0 };
+      const root = document.documentElement;
+      const sample = () => {
+        if (hero.dataset.fx === 'lite') return;
+        const tuning = root.classList.contains('tune-in') && !root.classList.contains('tune-done');
+        if (document.hidden || tuning) {
+          setTimeout(sample, 1000);
+          return;
+        }
+        const gaps: number[] = [];
         let last = performance.now();
-        let end = last + 2500;
-        let frames = 0;
-        let slow = 0;
+        const end = last + WINDOW_MS;
         const tick = (now: number) => {
-          if (document.hidden || !inView) return; // no verdict from a hidden hero
-          if (now - last > 1000) {
-            // throttled tab: start the window over
-            end = now + 2500;
-            frames = 0;
-            slow = 0;
-            badWindows = 0;
-          } else {
-            frames += 1;
-            if (now - last > 50) slow += 1;
-          }
+          const gap = now - last;
           last = now;
+          if (document.hidden || gap > 1000) {
+            setTimeout(sample, 1000);
+            return;
+          }
+          gaps.push(gap);
           if (now < end) {
             requestAnimationFrame(tick);
             return;
           }
-          if (frames >= 20 && slow / frames > 0.4) badWindows += 1;
-          else badWindows = 0;
-          if (badWindows >= 2) goLite(false);
-          else requestAnimationFrame(() => watch());
+          const next = step(state, judge(gaps), navigator.hardwareConcurrency);
+          if (next.level > state.level) {
+            if (next.level === 2) goLite(false);
+            else {
+              hero.dataset.fx = NAMES[next.level] ?? '';
+              root.dataset.fx = NAMES[next.level] ?? '';
+            }
+          }
+          state = next;
+          if (state.level < 2) setTimeout(sample, REST_MS);
         };
         requestAnimationFrame(tick);
       };
-      const start = () => setTimeout(watch, 800);
+      const start = () => setTimeout(sample, 800);
       if (document.readyState === 'complete') start();
       else addEventListener('load', start, { once: true });
     }
