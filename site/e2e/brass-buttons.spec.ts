@@ -40,7 +40,7 @@ test('dark: the primary stays the green', async ({ page }) => {
   await page.goto('/');
   const s = await page.locator('.hero__ctas .cta-primary').evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, img: getComputedStyle(el).backgroundImage }));
   expect(s.img).toBe('none');
-  expect(s.bg).toBe('rgb(82, 209, 166)');
+  expect(s.bg).toBe('rgb(70, 168, 138)');
 });
 
 test('light: the Dev section keeps its own red primary', async ({ page }) => {

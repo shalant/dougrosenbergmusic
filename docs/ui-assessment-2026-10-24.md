@@ -923,3 +923,13 @@ nothing here until they are seen working.
 | 2026-12-05 | good cop | same, light | about 96 | Soft wash, ink button |
 | 2026-12-05 | bad cop | same, dark | about 91 | Contact column, long phone page, bright button |
 | 2026-12-05 | bad cop | same, light | about 92 | Contact column, long phone page, three accents |
+
+### Fixed after the 2026-12-05 score (not re-scored)
+
+Doug reported the same day that the site looks great on their phone (first real-device report of the button, nav and effects changes; mobile credit to be reconsidered at the next score).
+
+1. Contact portrait now takes the height the form leaves, ending level with the Send button.
+2. Light phone: the photo is sized from the screen height so the record covers fit on tall phones. Phones shorter than about 700px still put them below the fold.
+3. Dark hero button: all four colors deepened so it competes less with the face.
+
+Tests: `site/e2e/layout-fixes.spec.ts`.
