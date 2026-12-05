@@ -1095,18 +1095,21 @@ const records = [
      there. Its lower edge fades into the next section. */
   :global(:root[data-theme='light']) .hero__wash {
     z-index: -2;
+    /* Feathered (2026-12-04, bad cop: hard-edged columns read as banding to a
+       visitor who missed the tune-in): each tint blends into the next, and the
+       wash fades in from the top as well as out at the bottom. */
     background: linear-gradient(
       90deg,
-      rgba(228, 221, 208, 0.35) 0 calc(100% / 7),
-      rgba(157, 185, 223, 0.16) 0 calc(200% / 7),
-      rgba(214, 182, 118, 0.16) 0 calc(300% / 7),
-      rgba(127, 190, 163, 0.16) 0 calc(400% / 7),
-      rgba(183, 162, 220, 0.16) 0 calc(500% / 7),
-      rgba(217, 139, 146, 0.16) 0 calc(600% / 7),
-      transparent 0
+      rgba(228, 221, 208, 0.35) 3% 9%,
+      rgba(157, 185, 223, 0.16) 19% 24%,
+      rgba(214, 182, 118, 0.16) 33% 38%,
+      rgba(127, 190, 163, 0.16) 47% 52%,
+      rgba(183, 162, 220, 0.16) 61% 67%,
+      rgba(217, 139, 146, 0.16) 76% 82%,
+      transparent 94%
     );
-    -webkit-mask-image: linear-gradient(#000 70%, transparent);
-    mask-image: linear-gradient(#000 70%, transparent);
+    -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 62%, transparent);
+    mask-image: linear-gradient(transparent, #000 28%, #000 62%, transparent);
     transition: opacity 1.6s ease;
   }
   :global(html.tune-in:root[data-theme='light']) .hero__wash {

@@ -402,3 +402,8 @@ Doug picked direction 1 ("tune in") from the studies and asked for the bell to b
 ## 2026-12-02: light-theme tune-in and settle
 
 Light gets the same tune-in as dark, as paper: seven soft-ink bars lift away, the print develops up through a sheet of paper, and a very faint wash of the bars settles in behind. Doug picked options 1 + 4 of five studies. Chosen over the riso, calibration-strip and ink-pour options because it is the closest sibling to dark and costs only opacity and transform. The ink pour was left out of light on purpose (light-on-dark effect, desktop only). See `docs/light-tune-in-2026-12-02.md`.
+
+## 2026-12-04: polish from the bad-cop score
+
+Feathered the light wash, brightened the bell at rest, added "Open one at random" to the empty sheet-music viewer,
+and collapsed the two long name lists on phones. See `docs/ui-assessment-2026-10-24.md`.

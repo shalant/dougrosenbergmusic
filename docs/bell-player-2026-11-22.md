@@ -166,3 +166,6 @@ Than TV cover (a fading "Press the horn" caption was built and removed the same 
 fades in over 2.5 s and out over 1.2 s. On mouse-and-screen
 devices the analyser gained a second, longer FFT node for five frequency bands, which drive
 the ribbon "pour" from the bell into the staff lines. See `docs/hero-tune-in-bell-2026-12-02.md`.
+
+**Update 2026-12-04:** the bell is no longer nearly invisible at rest on mouse devices: `--floor` is 0.34 (was
+0), after the UX/UI score charged for a hero that did not look playable. Hovering still brings it to full.

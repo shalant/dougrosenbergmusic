@@ -1,0 +1,59 @@
+---
+// Phone only (2026-12-04, bad cop: "the phone page is very long"): a long ruled
+// list shows its first eight names, with a button for the rest. Every name stays
+// in the HTML (search engines and no-script visitors get the whole list); the
+// list collapses only once this script has run. Wider screens never collapse.
+interface Props {
+  list: string;
+  label: string;
+}
+const { list, label } = Astro.props;
+---
+
+<button type="button" class="show-all" data-show-all={list} aria-controls={list} aria-expanded="false" hidden>{label}</button>
+
+<style>
+  .show-all {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .show-all:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 0.75rem;
+      padding: 0 1.2rem;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--brass);
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+  }
+</style>
+
+<style is:global>
+  @media (max-width: 700px) {
+    ul[data-collapsed] > li:nth-child(n + 9) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-show-all]').forEach((button) => {
+    const list = document.getElementById(button.dataset.showAll!);
+    if (!list || list.children.length <= 8) return;
+    const more = button.textContent!;
+    list.setAttribute('data-collapsed', '');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = !list.toggleAttribute('data-collapsed');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Show fewer' : more;
+    });
+  });
+</script>

@@ -856,3 +856,41 @@ Not counted: the once-a-day tune-in and the removal of the caption are deliberat
 | 2026-12-02 | bad cop | same, dark | about 90 | Tune-in is memorable; bell hint faint, viewer blank, long phone page |
 | 2026-12-02 | bad cop | same, light | about 90 | Carried over; plainer next to dark |
 
+## Re-score, 2026-12-04 (branch `ui-rescore-2026-12-04`)
+
+Reviewer: Claude, the same model that built the hero work being scored, so allow about three points either way.
+**Viewed:** the live home page (`master` at 5afcbb0, after PR #159 and #160) at 1440x900 and a Pixel 7
+emulation, dark and light: one frame during each tune-in, the settled desktop light hero, and reduced-motion full
+pages as contact sheets. **Not viewed:** the tune-in in motion, a real phone, Safari, Firefox, the archive pages,
+interaction states, the player bar. This is the first score of the light tune-in; the dark hero is unchanged since
+the 2026-12-02 score.
+
+**Good cop: dark about 96, light about 95** (was 96 / 94). Light now has its own first-visit moment (paper bars,
+developing print, faint wash) and no longer reads as the quieter copy. Mobile stays at 14 of 15: nothing new has
+been seen on a real device.
+
+**Bad cop: dark about 90, light about 91** (was 90 / 90). What costs:
+1. **The light wash can read as banding**: hard-edged faint columns at the top of the hero, easy to take for a
+   rendering fault if the visitor missed the tune-in.
+2. **The bell is faint at rest**, so the cover badge is the main hint that the hero plays music.
+3. **The sheet-music viewer is a large blank staff panel** until a piece is picked (desktop).
+4. **The phone page is very long** (about 14,400px), with long school and artist lists.
+5. **Motion is unverified on a device.**
+
+| Date | Lens | Build scored | Score | What changed or cost points |
+|---|---|---|---|---|
+| 2026-12-04 | good cop | live, `master` at 5afcbb0, dark | about 96 | Unchanged |
+| 2026-12-04 | good cop | same, light | about 95 | Paper tune-in and settle |
+| 2026-12-04 | bad cop | same, dark | about 90 | Unchanged: faint bell, blank viewer, long phone page |
+| 2026-12-04 | bad cop | same, light | about 91 | More distinctive; wash can read as banding |
+
+### Fixed after the 2026-12-04 score (same branch, not re-scored)
+
+1. Light wash: tints feathered into each other, and the wash fades from the top as well as the bottom.
+2. Bell: shows at rest on mouse devices (`--floor` 0 to 0.34). The caption stays removed.
+3. Sheet music: the empty viewer has an "Open one at random" button. Nothing loads until asked.
+4. Long phone page: the school and artist lists show eight names with a "Show every ..." button (`ShowAll.astro`).
+   This is a small gain (about 14,400 to 14,000px on a Pixel 7 emulation); the page is still long.
+5. Motion on a real device: still open, only Doug can check it.
+
+Tests: `src/polish.test.js`, `e2e/polish.spec.ts`.

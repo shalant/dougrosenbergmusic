@@ -1,4 +1,5 @@
 ---
+import ShowAll from './ShowAll.astro';
 // The first four set large (2026-11-01), in Doug's own order: the whole list was
 // one run of small names. Doug can swap which ones lead.
 const featuredSchools = ['Princeton University', 'University of Michigan', 'Cornell University', 'Carnegie Mellon University'];
@@ -19,11 +20,12 @@ const schools = [
         <li>{school}</li>
       ))}
     </ul>
-    <ul class="career-highlights__list scroll-rise">
+    <ul id="school-list" class="career-highlights__list scroll-rise">
       {schools.map((school) => (
         <li>{school}</li>
       ))}
     </ul>
+    <ShowAll list="school-list" label="Show every school" />
 
     <div class="career-highlights__grid">
       <div class="career-highlights__block scroll-rise">
