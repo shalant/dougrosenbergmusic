@@ -268,26 +268,50 @@ const heroFx = (page: Page) =>
     stored: sessionStorage.getItem('fx'),
   }));
 
-test('sustained slow frames on a modest device settle to lite, without being remembered', async ({ page }) => {
+const level = async (page: Page) => (await heroFx(page)).fx;
+
+test('sustained slow frames step down to less, then lite, without being remembered', async ({ page }) => {
+  test.setTimeout(90_000);
   await fakeSlowFrames(page, stubFrames(4, 1e9));
   await page.goto('/');
-  await expect.poll(async () => (await heroFx(page)).fx, { timeout: 20_000 }).toBe('lite');
+  await expect.poll(() => level(page), { timeout: 30_000 }).toBe('less');
+  await expect.poll(() => level(page), { timeout: 30_000 }).toBe('lite');
   // a verdict from frame timing alone must not stick to the tab
   expect((await heroFx(page)).stored).toBeNull();
 });
 
-test('one bad window right after load does not freeze the smoke', async ({ page }) => {
+test('one bad window right after load changes nothing', async ({ page }) => {
   await fakeSlowFrames(page, stubFrames(4, 3500));
   await page.goto('/');
-  await page.waitForTimeout(9_000);
+  await page.waitForTimeout(11_000);
   expect(await heroFx(page)).toEqual({ fx: null, stored: null });
 });
 
-test('a 16-core desktop is never judged by the frame-rate watchdog', async ({ page }) => {
+test('a 16-core desktop that stays choppy steps down too, just later', async ({ page }) => {
+  test.setTimeout(60_000);
   await fakeSlowFrames(page, stubFrames(16, 1e9));
   await page.goto('/');
   await page.waitForTimeout(9_000);
-  expect(await heroFx(page)).toEqual({ fx: null, stored: null });
+  expect(await level(page)).toBeNull();
+  await expect.poll(() => level(page), { timeout: 30_000 }).toBe('less');
+});
+
+test('?fx=less keeps the smoke moving and freezes the rest', async ({ page }) => {
+  await page.goto('/?fx=less');
+  if (!(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches))) test.skip(true, 'touch devices are already still');
+  await expect.poll(() => level(page)).toBe('less');
+  const s = await page.evaluate(() => {
+    const css = (sel: string) => getComputedStyle(document.querySelector(sel)!);
+    return {
+      scan: css('.hero__scan').display,
+      haze: css('.haze-blob').animationPlayState,
+      smoke: css('.hero__blob--a').animationName,
+      smokeState: css('.hero__blob--a').animationPlayState,
+      hue: css('.hue-blob--a').animationPlayState,
+      ambient: css('.ambient-blob--a').animationPlayState,
+    };
+  });
+  expect(s).toEqual({ scan: 'none', haze: 'paused', smoke: 'haze-blob-a', smokeState: 'running', hue: 'running, paused', ambient: 'running, paused' });
 });
 
 test('the drift pauses when the hero is scrolled out of view', async ({ page }) => {

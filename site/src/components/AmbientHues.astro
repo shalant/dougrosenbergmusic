@@ -142,6 +142,12 @@
     }
   }
 
+  /* The middle step (lib/fx-grade.js): keep drifting, stop the color cycle
+     where it is. */
+  :global(:root[data-fx='less']) .ambient-blob {
+    animation-play-state: running, paused;
+  }
+
   :global(:root[data-fx='lite']) .ambient-blob {
     animation: none;
   }
