@@ -18,7 +18,7 @@ site/
 │   │                  Contact, ...) plus shared chrome (Logo, StaffNav) and behaviors
 │   │                  (BellPlayer, AmbientHues, PageChannel)
 │   ├── data/          tracks.js (the playable tracks), press and show data
-│   ├── lib/           pure helpers with unit tests (bell geometry, MP4 duration, playable tracks)
+│   ├── lib/           helpers (bell geometry and ribbon pour, MP4 duration, playable tracks, tune-in shader, graded effects)
 │   ├── layouts/       BaseLayout.astro, wraps every page
 │   ├── pages/         index, press, easternblok, 404
 │   ├── styles/        global.css: design tokens (color, type), shared buttons, themes
@@ -39,7 +39,7 @@ site/
 | `npm run lint` | ESLint |
 | `npx astro check` | Type check |
 | `npm run verify-csp` | Check `public/_headers`' CSP hashes match the build; add `-- --write` to regenerate them |
-| `npm run test:e2e` | Playwright tests against `./dist/` (does **not** rebuild; run `npm run build` first or you test stale output). Chromium and mobile Chrome by default; Firefox and WebKit with `E2E_ENGINES=all` |
+| `npm run test:e2e` | Playwright tests against `./dist/` (does **not** rebuild; run `npm run build` first or you test stale output). Chromium and mobile Chrome by default; Firefox and WebKit with `E2E_ENGINES=all`. Uses port 4322 and reuses whatever is already serving it, even another project; set `E2E_PORT=4391` (any free port) if in doubt |
 | `npx lhci autorun` | Lighthouse CI audit (`lighthouserc.json`) against `./dist/` |
 
 Deploys are automatic: Cloudflare's git integration builds and runs `npx wrangler deploy` straight off `master` on every push; there is no manual deploy command. PRs into `master` run the Lighthouse and E2E workflows as quality gates but do not deploy anything.
@@ -68,7 +68,7 @@ The `-lo` copy is used on Save-Data and 3G-or-slower connections where the brows
 
 - **Phone smoothness:** on touch devices nothing animates endlessly or by scroll, loops use `transform` and `opacity` only, and no live blur or blend mode sits over scrolling content. Tests enforce this (`e2e/phone-smooth.spec.ts`, `e2e/hero-haze.spec.ts`, `e2e/hero-layers.spec.ts`).
 - **Every inline script has a CSP hash** in `public/_headers`. Edit a script, rebuild, run `npm run verify-csp -- --write`.
-- **Light theme buttons are brass, dark stays green** (`docs/style-guide.md`, pinned by `src/brass-button.test.js`).
+- **Light theme buttons are brass, dark ones green** (`docs/style-guide.md`, pinned by `src/brass-button.test.js`), except the hero's main button: mottled, ink in light and muted teal and violet in dark (`src/styles/global.css`, pinned by `src/hero-button.test.js`).
 - **Third parties are blocked by the CSP on purpose:** audio is self-hosted, and there are no embeds.
 
 Full Astro docs: https://docs.astro.build
