@@ -407,3 +407,9 @@ Light gets the same tune-in as dark, as paper: seven soft-ink bars lift away, th
 
 Feathered the light wash, brightened the bell at rest, added "Open one at random" to the empty sheet-music viewer,
 and collapsed the two long name lists on phones. See `docs/ui-assessment-2026-10-24.md`.
+
+## 2026-12-04: hero gradient button, magnetic lean removed
+
+Doug was not keen on the two hero buttons and found the magnetic lean weird. The hero primary is now mottled: teal, blue and violet in dark; ink (navy, teal, a touch of brass) in light, picked over green, plum and brass after seeing a burnt-orange first try. The patches glide on hover or keyboard focus and glide back, an eased transition rather than a loop, and the arrow eases the same way. "Book lessons" stays plain. `MagneticButtons.astro` is gone, so no button leans.
+
+Nav notes, same day: on hover a second tone washes in, the blob turns a little further than before (a shape change was tried and dropped as too much), and the label is italic Fraunces under the note with a rule in the note color. Hover only; the idle loop removed on 2026-10-17 stays removed.

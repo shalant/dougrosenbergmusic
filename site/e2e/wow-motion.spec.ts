@@ -96,36 +96,25 @@ test.describe('hero parallax', () => {
   });
 });
 
-test.describe('magnetic buttons', () => {
-  test.skip(({ isMobile }) => isMobile, 'desktop pointer');
+test.describe('hero gradient button', () => {
+  const moved = (el: Element) => getComputedStyle(el, '::before').transform;
 
-  test('a button leans toward the pointer when it is near and eases home when it leaves', async ({ page }) => {
+  test('it is still until hovered, then glides, and nothing leans', async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
-    const cta = page.locator('.hero__ctas .cta').first();
-    const box = (await cta.boundingBox())!;
-    const home = await cta.evaluate((el) => el.getBoundingClientRect().x);
-    // Barely-there (2026-11-22): leans at most 3px, from 40px away.
-    await page.mouse.move(box.x + box.width + 20, box.y + box.height / 2);
-    await expect.poll(() => cta.evaluate((el) => parseFloat(el.style.getPropertyValue('--mx') || '0'))).toBeGreaterThan(1.5);
-    expect(await cta.evaluate((el) => parseFloat(el.style.getPropertyValue('--mx') || '0'))).toBeLessThanOrEqual(3.01);
-    expect(await cta.evaluate((el) => el.getBoundingClientRect().x)).toBeGreaterThan(home + 0.5);
-    await page.mouse.move(box.x + box.width + 60, box.y + box.height / 2);
-    await expect.poll(() => cta.evaluate((el) => parseFloat(el.style.getPropertyValue('--mx') || '0'))).toBe(0);
-    await page.mouse.move(box.x + box.width + 20, box.y + box.height / 2);
-    await expect.poll(() => cta.evaluate((el) => parseFloat(el.style.getPropertyValue('--mx') || '0'))).toBeGreaterThan(1.5);
-    await page.mouse.move(box.x + box.width / 2, box.y + 600);
-    await expect.poll(() => cta.evaluate((el) => parseFloat(el.style.getPropertyValue('--mx') || '0'))).toBe(0);
+    const cta = page.locator('.hero__ctas .cta-primary');
+    expect(await cta.evaluate(moved)).toBe('none');
+    expect(await cta.evaluate((el) => getComputedStyle(el).translate)).toBe('none');
+    if (isMobile) return;
+    await cta.hover();
+    await expect.poll(() => cta.evaluate(moved)).not.toBe('none');
   });
 
-  test('it never leans under reduced motion', async ({ browser }) => {
-    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
+  test('it never moves under reduced motion', async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const cta = page.locator('.hero__ctas .cta').first();
-    const box = (await cta.boundingBox())!;
-    await page.mouse.move(box.x + box.width + 40, box.y + box.height / 2);
-    await page.waitForTimeout(400);
-    expect(await cta.evaluate((el) => el.style.getPropertyValue('--mx'))).toBe('');
-    await ctx.close();
+    const cta = page.locator('.hero__ctas .cta-primary');
+    if (!isMobile) await cta.hover();
+    expect(await cta.evaluate(moved)).toBe('none');
   });
 });

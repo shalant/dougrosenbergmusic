@@ -35,7 +35,7 @@ test('the brass outline text on paper keeps 4.5:1', () => {
 
 test('every brass override is scoped to the light theme, so dark keeps the green', () => {
   const start = css.indexOf('/* Light theme: brass buttons');
-  const block = css.slice(start, css.indexOf('/* Magnetic buttons', start));
+  const block = css.slice(start, css.indexOf('/* Hero gradient button', start));
   const selectors = block.match(/[^{}]+\{/g).map((s) => s.trim()).filter((s) => !s.startsWith('/*') && !s.startsWith('@media'));
   for (const sel of selectors) assert.match(sel, /:root\[data-theme='light'\]/, sel);
 });
