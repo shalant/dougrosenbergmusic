@@ -74,6 +74,7 @@ const pieces = [
             <span class="sheet-music__viewer-empty-icon" aria-hidden="true">&#9835;</span>
             <span class="label">{pieces.length} pieces.</span> Pick one and it opens here.
           </p>
+          <button type="button" class="sheet-music__random" data-sheet-random>Open one at random</button>
         </div>
         <div class="sheet-music__viewer-active" data-viewer-active hidden>
           <div class="sheet-music__viewer-head">
@@ -298,6 +299,20 @@ const pieces = [
     border-radius: 6px;
   }
 
+  /* 2026-12-04 (bad cop: a large blank panel until a piece is picked). Random
+     rather than a "featured" piece, so nothing is curated on Doug's behalf. */
+  .sheet-music__random {
+    min-height: 44px;
+    padding: 0 1.3rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--brass);
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
   .sheet-music__viewer-empty-icon {
     font-size: 1.6rem;
     line-height: 1;
@@ -431,6 +446,14 @@ const pieces = [
   const viewerImage = document.querySelector<HTMLImageElement>('[data-viewer-image]');
   const none = document.querySelector<HTMLElement>('[data-sheet-none]');
   const noneQuery = document.querySelector<HTMLElement>('[data-sheet-none-query]');
+
+  // "Open one at random": clicks a real list item, so it behaves exactly like a
+  // pick (and only picks among the pieces the search leaves visible).
+  document.querySelector('[data-sheet-random]')?.addEventListener('click', () => {
+    const shown = items.filter((item) => item.offsetParent !== null);
+    const pick = shown[Math.floor(Math.random() * shown.length)];
+    pick?.click();
+  });
   const viewerError = document.querySelector<HTMLElement>('[data-viewer-error]');
 
   if (search && list && viewerEmpty && viewerActive && viewerTitle && viewerLink && viewerFrame && viewerImage && none && noneQuery && viewerError) {
