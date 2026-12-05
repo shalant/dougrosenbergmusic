@@ -191,7 +191,37 @@ const sections = [
        one pulse that means something - the active note below. Now the
        others sit still and answer the pointer instead. scale/rotate are
        separate properties so they stack on the active pulse's transform. */
-    transition: opacity var(--dur-med) ease, filter var(--dur-base) ease, scale var(--dur-med) var(--ease-spring), rotate var(--dur-med) var(--ease-spring);
+    transition: opacity var(--dur-med) ease, filter var(--dur-base) ease, scale 0.5s var(--ease-spring), rotate 0.6s var(--ease-spring);
+  }
+
+  /* A second tone washes in on hover (2026-12-04, Doug asked for more color
+     change; a shape change and bigger turn were tried and toned down). Hover only: the idle loop stays gone on purpose. */
+  .staff-nav__blob {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .staff-nav__blob::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle at 25% 20%, var(--tone-2), transparent 75%), radial-gradient(circle at 85% 90%, var(--tone-3), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .note--listen { --tone: var(--note-listen); --tone-2: var(--note-about); --tone-3: var(--note-highlights); }
+  .note--about { --tone: var(--note-about); --tone-2: var(--note-dev); --tone-3: var(--note-listen); }
+  .note--highlights { --tone: var(--note-highlights); --tone-2: var(--note-lessons); --tone-3: var(--note-listen); }
+  .note--lessons { --tone: var(--note-lessons); --tone-2: var(--note-contact); --tone-3: var(--note-highlights); }
+  .note--dev { --tone: var(--note-dev); --tone-2: var(--note-contact); --tone-3: var(--note-about); }
+  .note--contact { --tone: var(--note-contact); --tone-2: var(--note-lessons); --tone-3: var(--note-dev); }
+
+  .staff-nav__note:hover .staff-nav__blob::after,
+  .staff-nav__note:focus-visible .staff-nav__blob::after {
+    opacity: 1;
   }
 
   .staff-nav__icon {
@@ -206,13 +236,13 @@ const sections = [
 
   .staff-nav__note:focus-visible .staff-nav__blob {
     scale: 1.1;
-    rotate: -4deg;
+    rotate: -6deg;
   }
 
   @media (hover: hover) {
     .staff-nav__note:hover .staff-nav__blob {
       scale: 1.1;
-      rotate: -4deg;
+      rotate: -6deg;
     }
   }
 
@@ -249,22 +279,24 @@ const sections = [
 
   .staff-nav__tag {
     position: absolute;
-    bottom: calc(100% + 14px);
+    /* Below the note: the taller italic tag ran off the top of the window. */
+    top: calc(100% + 10px);
     left: 50%;
-    transform: translateX(-50%) translateY(6px);
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    transform: translateX(-50%) translateY(-6px);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
     color: var(--text);
     background: var(--bg-elevated);
     border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
     padding: 0.32rem 0.75rem;
-    border-radius: 5px;
+    border-bottom: 2px solid var(--tone);
+    border-radius: 12px 4px 12px 4px;
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+    transition: opacity var(--dur-med) ease, transform var(--dur-slow) var(--ease-out);
   }
 
   .staff-nav__note:hover .staff-nav__tag,

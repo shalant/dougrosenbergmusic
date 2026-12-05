@@ -254,10 +254,7 @@ How much, by kind:
   height and reads as a snap. A wrapped heading rises as one block, not line by line. In dark the
   hero photo drifts down 9vh and grows to 1.12 as the hero scrolls away (`hero-drift`, scroll
   timeline, no script), with enough extra scale that no gap shows; light keeps the framed print
-  still. Every `.cta` leans up to 3px toward a real pointer within 40px of it (turned down
-  2026-11-22 from 10px and 70px; Doug was not keen on the strong version)
-  (`MagneticButtons.astro`: a script writes `--mx`/`--my`, a global rule turns them into
-  `translate`; it runs only while a button is moving and is off under reduced motion and lite).
+  still. Buttons no longer lean toward the pointer (removed 2026-12-04, see the end of this file).
   Checked by `site/e2e/wow-motion.spec.ts`.
 - **Page change = channel change (2026-11-19)**: a press on a link to another page of this site
   (the logo on Press and Eastern Blok, the footer links, the press links) cuts to the theme

@@ -619,12 +619,112 @@ a {
   background: var(--brass-soft);
 }
 
-/* Magnetic buttons (2026-11-17): MagneticButtons.astro writes --mx/--my in
-   pixels while a real pointer is near; this turns them into a lean. Only
-   `translate`, so the button's size, hit area and layout never change. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cta {
-    translate: var(--mx, 0px) var(--my, 0px);
+/* Hero gradient button (2026-12-04). Replaces the magnetic lean, which Doug
+   found weird. The hero's primary button is mottled: soft patches of color
+   over a base. On hover or keyboard focus the patches glide across and glide
+   back when it is left, both eased. A transition, not a looping animation,
+   because a loop can only start and stop abruptly. Only transform moves.
+   "Book lessons" stays plain so only one button asks for attention. ::after
+   redraws the light theme's bevel, which the color layer would cover.
+   Contrast of every color is checked by src/hero-button.test.js. */
+:root {
+  --cta-base: #52d1a6;
+  --cta-a: #7fb0ff;
+  --cta-b: #8fe8c4;
+  --cta-c: #b08cff;
+}
+
+:root[data-theme='light'] {
+  --cta-base: #1f2c46;
+  --cta-a: #17665c;
+  --cta-b: #2a4f86;
+  --cta-c: #7a4d14;
+}
+
+.hero__ctas .cta-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cta-base);
+}
+
+.hero__ctas .cta {
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* The focus ring appears at once; only the rest eases. */
+.hero__ctas .cta:focus-visible {
+  transition-property: background-color, color, border-color, transform, filter;
+}
+
+/* The arrow eases with the button; the site-wide spring overshoots. */
+.hero__ctas .cta__arrow {
+  transition: translate 0.6s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__ctas .cta__arrow {
+    transition: none;
+  }
+}
+
+.hero__ctas .cta-primary::before,
+.hero__ctas .cta-primary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero__ctas .cta-primary::before {
+  inset: -60% -45%;
+  background:
+    radial-gradient(closest-side at 24% 62%, var(--cta-a), transparent),
+    radial-gradient(closest-side at 47% 34%, var(--cta-b), transparent),
+    radial-gradient(closest-side at 66% 66%, var(--cta-c), transparent),
+    radial-gradient(closest-side at 84% 36%, var(--cta-a), transparent),
+    var(--cta-base);
+}
+
+.hero__ctas .cta-primary::after {
+  inset: 0;
+  border-radius: inherit;
+}
+
+:root[data-theme='light'] .hero__ctas .cta-primary {
+  background: var(--cta-base);
+  text-shadow: 0 1px 0 rgba(4, 10, 24, 0.45);
+  box-shadow: 0 8px 16px -10px rgba(10, 18, 36, 0.75);
+}
+
+:root[data-theme='light'] .hero__ctas .cta-primary:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+:root[data-theme='light'] .hero__ctas .cta-primary::after {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(4, 10, 24, 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__ctas .cta-primary::before {
+    transition: transform 1.4s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .hero__ctas .cta-primary:focus-visible::before {
+    transform: translate(17%, -7%) rotate(7deg) scale(1.12);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero__ctas .cta-primary:hover::before {
+    transform: translate(17%, -7%) rotate(7deg) scale(1.12);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero__ctas .cta-primary::before,
+  .hero__ctas .cta-primary::after {
+    display: none;
   }
 }
 

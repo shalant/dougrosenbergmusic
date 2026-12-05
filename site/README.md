@@ -16,7 +16,7 @@ site/
 │   ├── components/    one .astro file per section (HeroGraded, Listen, About, Performance,
 │   │                  CareerHighlights, Gallery, Lessons, SheetMusicLibrary, DevServices, Faq,
 │   │                  Contact, ...) plus shared chrome (Logo, StaffNav) and behaviors
-│   │                  (BellPlayer, MagneticButtons, AmbientHues, PageChannel)
+│   │                  (BellPlayer, AmbientHues, PageChannel)
 │   ├── data/          tracks.js (the playable tracks), press and show data
 │   ├── lib/           pure helpers with unit tests (bell geometry, MP4 duration, playable tracks)
 │   ├── layouts/       BaseLayout.astro, wraps every page
