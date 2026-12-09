@@ -44,6 +44,22 @@ Short list; the dated sections below keep the detail and history.
       made 2026-11-24: `OneDrive/Backups/press-archive/press-archive-2026-11-24.zip`
       (290 files, sizes match the source).
 
+## Analytics check (2026-12-08)
+
+- [x] **Stopped scroll from adding Cloudflare page views** (branch `cf-beacon-spa-off-2026-12-08`).
+      `StaffNav.astro` rewrites the address with `replaceState` as sections scroll by, and the
+      beacon's SPA tracking counted those changes (11 page views from one Android Firefox, 11
+      referred by dougrosenberg.com, path `/`). The beacon now gets `spa: false`; added a test in
+      `analytics-loader.test.js`. Page views recorded before this deploys are inflated, so compare
+      visits, not page views, across that date. After deploying, scroll the live page once and
+      confirm Cloudflare adds one page view.
+- [ ] **GA4 records nothing for dougrosenberg.com.** `G-BGSJ1FWPTF` is the web stream of the
+      property "doug rosenberg music" (551764190, stream URL `https://dougrosenberg.com`). It had
+      zero events 2026-11-10 to 12-07 and Realtime stayed at 0, although the live tag loaded and
+      requested `/g/collect` (response status not seen). Next: visit on cellular, not in Firefox,
+      with no blocker, and watch Realtime.
+- Cloudflare, 30 days to 2026-12-08, bots excluded: 270 visits (US 220, China 30; 260 direct, 10
+  from github.com; 180 mobile). Some are Doug's own visits.
 
 ## PageSpeed Insights, live site (2026-11-25)
 
@@ -978,6 +994,8 @@ semantic headings, title/meta description.
           filters known bots and its filters are IP-based, so use a city-exclusion comparison to
           read real traffic.
       - **2026-10-11 follow-up:**
+        - **Superseded 2026-12-08:** `G-BGSJ1FWPTF` is now the stream of a separate
+          dougrosenberg.com property; see "Analytics check (2026-12-08)".
         - GA4 has one web stream (`dougrosenbergdev.com`) and every page path in the 28-day report
           is a dev-site page. This repo's `BaseLayout.astro` loads the same `G-BGSJ1FWPTF` tag, so
           dougrosenberg.com hits may also land here; not confirmed (no hostname breakdown checked).

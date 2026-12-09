@@ -22,7 +22,11 @@ function run({ hostname = 'dougrosenberg.com', readyState = 'loading' } = {}) {
     document: {
       readyState,
       head: { appendChild: (el) => appended.push(el) },
-      createElement: () => ({ setAttribute() {} }),
+      createElement: () => ({
+        setAttribute(name, value) {
+          this[name] = value;
+        },
+      }),
       addEventListener() {},
     },
     addEventListener: (type, fn) => (listeners[type] ??= []).push(fn),
@@ -34,7 +38,8 @@ function run({ hostname = 'dougrosenberg.com', readyState = 'loading' } = {}) {
   vm.runInNewContext(script, context);
   const fire = (type) => [...(listeners[type] ?? [])].forEach((fn) => fn());
   const gtags = () => appended.filter((el) => el.src?.includes('googletagmanager.com'));
-  return { window, fire, gtags, timers };
+  const beacon = () => appended.find((el) => el.src?.includes('cloudflareinsights.com'));
+  return { window, fire, gtags, beacon, timers };
 }
 
 test('the analytics script block is found', () => {
@@ -80,4 +85,11 @@ test('localhost never loads it', () => {
   page.fire('scroll');
   page.fire('load');
   assert.equal(page.gtags().length, 0);
+});
+
+// StaffNav rewrites the address on scroll. With the beacon's SPA tracking on,
+// each rewrite counted as another page view (2026-12-08).
+test('the Cloudflare beacon does not count address changes as page views', () => {
+  const config = JSON.parse(run().beacon()['data-cf-beacon']);
+  assert.equal(config.spa, false);
 });

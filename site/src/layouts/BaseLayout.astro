@@ -172,7 +172,10 @@ const websiteSchema = {
 				var cf = document.createElement('script');
 				cf.type = 'module';
 				cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-				cf.setAttribute('data-cf-beacon', JSON.stringify({ token: '775b11737d154a3a8878533ba375f9f9' }));
+				// spa: false because StaffNav rewrites the address as sections scroll
+				// by, and the beacon counted each rewrite as a page view. Real page
+				// loads are still counted.
+				cf.setAttribute('data-cf-beacon', JSON.stringify({ token: '775b11737d154a3a8878533ba375f9f9', spa: false }));
 				document.head.appendChild(cf);
 
 				// gtag.js waits for the first interaction, or 3.5s after load, so it
