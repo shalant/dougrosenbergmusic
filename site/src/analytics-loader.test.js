@@ -1,7 +1,6 @@
-// gtag.js is about 180 KB. Loading it during first paint cost about 3s of
-// simulated mobile LCP (2026-11-26), so it must wait for an interaction or for
-// 3.5s after load. This runs BaseLayout's real inline script against a
-// fake page; e2e can't see it, since the script skips analytics on localhost.
+// Analytics is the Cloudflare beacon only. This runs BaseLayout's real inline
+// script against a fake page; e2e covers it less directly, since the script
+// skips analytics on localhost.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,81 +9,43 @@ import vm from 'node:vm';
 const layout = readFileSync(new URL('./layouts/BaseLayout.astro', import.meta.url), 'utf8');
 const script = [...layout.matchAll(/^\t\t<script>\r?\n([\s\S]*?)^\t\t<\/script>/gm)]
   .map((m) => m[1])
-  .find((body) => body.includes('googletagmanager.com/gtag/js'));
+  .find((body) => body.includes('cloudflareinsights.com/beacon'));
 
-function run({ hostname = 'dougrosenberg.com', readyState = 'loading' } = {}) {
+function run({ hostname = 'dougrosenberg.com' } = {}) {
   const appended = [];
-  const listeners = {};
-  const timers = [];
-  const window = { location: { hostname } };
   const context = {
-    window,
+    window: { location: { hostname } },
     document: {
-      readyState,
       head: { appendChild: (el) => appended.push(el) },
       createElement: () => ({
         setAttribute(name, value) {
           this[name] = value;
         },
       }),
-      addEventListener() {},
     },
-    addEventListener: (type, fn) => (listeners[type] ??= []).push(fn),
-    removeEventListener: (type, fn) => {
-      listeners[type] = (listeners[type] ?? []).filter((f) => f !== fn);
-    },
-    setTimeout: (fn, ms) => timers.push({ fn, ms }),
   };
   vm.runInNewContext(script, context);
-  const fire = (type) => [...(listeners[type] ?? [])].forEach((fn) => fn());
-  const gtags = () => appended.filter((el) => el.src?.includes('googletagmanager.com'));
   const beacon = () => appended.find((el) => el.src?.includes('cloudflareinsights.com'));
-  return { window, fire, gtags, beacon, timers };
+  return { appended, beacon };
 }
 
 test('the analytics script block is found', () => {
   assert.ok(script);
 });
 
-test('gtag.js is not requested while the page is loading', () => {
-  assert.equal(run().gtags().length, 0);
-});
-
-test('consent default and config are queued before gtag.js arrives', () => {
-  const queued = run().window.dataLayer.map((args) => `${args[0]} ${args[1]}`);
-  assert.equal(queued[0], 'consent default');
-  assert.ok(queued.includes('config G-BGSJ1FWPTF'));
-});
-
-test('the first interaction loads gtag.js, once', () => {
-  for (const type of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
-    const page = run();
-    page.fire(type);
-    page.fire('scroll');
-    page.fire('keydown');
-    assert.equal(page.gtags().length, 1, type);
-  }
-});
-
-test('with no interaction it loads 3.5s after load', () => {
+test('a real hostname loads the Cloudflare beacon and nothing else', () => {
   const page = run();
-  assert.equal(page.timers.length, 0);
-  page.fire('load');
-  assert.equal(page.gtags().length, 0);
-  assert.equal(page.timers[0].ms, 3500);
-  page.timers[0].fn();
-  assert.equal(page.gtags().length, 1);
+  assert.equal(page.appended.length, 1);
+  assert.ok(page.beacon());
 });
 
-test('an already loaded page schedules it straight away', () => {
-  assert.equal(run({ readyState: 'complete' }).timers[0].ms, 3500);
+test('localhost loads no analytics', () => {
+  assert.equal(run({ hostname: 'localhost' }).appended.length, 0);
 });
 
-test('localhost never loads it', () => {
-  const page = run({ hostname: 'localhost' });
-  page.fire('scroll');
-  page.fire('load');
-  assert.equal(page.gtags().length, 0);
+// GA4 was removed on 2026-12-12: it never reported anything.
+test('the layout has no Google Analytics code', () => {
+  assert.doesNotMatch(layout, /googletagmanager|gtag\(|dataLayer/);
 });
 
 // StaffNav rewrites the address on scroll. With the beacon's SPA tracking on,

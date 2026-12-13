@@ -132,20 +132,6 @@
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
         showToast("Message sent — thanks! I'll reply within a few days.");
-        // Best-effort only, deliberately isolated in its own try/catch - a
-        // live retest on production (2026-09-16) found window.gtag can be
-        // undefined here even after BaseLayout's fix that made it a real
-        // window property: some browser privacy/ad-blocking extensions
-        // actively strip analytics globals like window.gtag sometime after
-        // page load, well before this async handler runs. Any failure here,
-        // for any reason, must never touch the success message above - the
-        // message really did send, and this call is not allowed to be why
-        // a visitor sees an error saying it didn't.
-        try {
-          window.gtag('event', 'generate_lead', { method: 'contact_form', interest: payload.interest });
-        } catch {
-          // Analytics only - swallow deliberately, see comment above.
-        }
       } else {
         status.textContent = result.error || 'Something went wrong. Please email directly instead.';
         status.classList.add('contact__form-status--error');
