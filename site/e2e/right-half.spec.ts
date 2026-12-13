@@ -54,8 +54,11 @@ test.describe('contact portrait', () => {
     const form = await page.locator('.contact__form-wrap').boundingBox();
     expect(box!.y).toBeGreaterThan(sub!.y + sub!.height);
     expect(box!.x + box!.width).toBeLessThanOrEqual(form!.x);
-    // Roughly 4:5, so the offset frame lines up the way About's does.
-    expect(Math.abs(box!.height / box!.width - 1.25)).toBeLessThan(0.02);
+    // No fixed shape since 2026-12-05: the portrait takes the height the form
+    // leaves (layout-fixes.spec.ts checks the bottoms line up). It must keep
+    // its 11rem floor, and be cropped to the frame rather than stretched.
+    expect(box!.height).toBeGreaterThanOrEqual(176);
+    await expect(photo).toHaveCSS('object-fit', 'cover');
   });
 
   test('is a decorative, lazy, sized image that is not the hero or About photo', async ({ page }) => {

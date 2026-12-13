@@ -44,6 +44,16 @@ Short list; the dated sections below keep the detail and history.
       made 2026-11-24: `OneDrive/Backups/press-archive/press-archive-2026-11-24.zip`
       (290 files, sizes match the source).
 
+## Stale browser tests (2026-12-12)
+
+- [x] **Fixed two tests that failed even when run alone** (branch `fix-contact-portrait-test-2026-12-12`).
+      `right-half.spec.ts` still expected the Contact portrait at 4:5, which was dropped on
+      2026-12-05; `theme.spec.ts` read the phone menu's theme switch after the press had closed
+      the menu (since 2026-11-22). Site code is unchanged.
+- [ ] **The full run times out under load on this laptop.** 2026-12-12, default workers: 13
+      failed; with `--workers=1` 12 of them passed (the 13th was the menu test above). Try
+      `--workers=3`.
+
 ## Analytics check (2026-12-08)
 
 - [x] **Stopped scroll from adding Cloudflare page views** (branch `cf-beacon-spa-off-2026-12-08`).
