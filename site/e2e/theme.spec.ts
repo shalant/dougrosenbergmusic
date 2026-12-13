@@ -60,7 +60,13 @@ test.describe('theme selection', () => {
     expect(await theme(page)).toBe('light');
     // The press closes the phone menu (2026-11-22), and a hidden button has no
     // accessible name, so open it again before reading the switch.
-    if (isMobile) await page.locator('[data-menu-toggle]').click();
+    // It closes after a short beat, so wait for that: a tap before it would
+    // close the menu instead of reopening it (failed in CI, 2026-12-12).
+    if (isMobile) {
+      const menu = page.locator('[data-menu-toggle]');
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await menu.click();
+    }
     await expect(navToggle).toHaveAccessibleName('Lights down (dark theme)');
     await expect(page.locator('.site-footer [data-theme-toggle]')).toHaveAccessibleName('Lights down (dark theme)');
     if (!isMobile) await expect(navToggle).toHaveAttribute('title', 'Lights down');
