@@ -83,7 +83,6 @@ test.describe('smoke', () => {
   test('analytics scripts are not loaded on localhost', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('script[src*="cloudflareinsights.com"]')).toHaveCount(0);
-    await expect(page.locator('script[src*="googletagmanager.com"]')).toHaveCount(0);
   });
 
   test('analytics scripts are loaded on a real hostname', async ({ page, baseURL }) => {
@@ -91,10 +90,11 @@ test.describe('smoke', () => {
     // "localhost", so it stands in for a production hostname here.
     const url = new URL(baseURL ?? 'http://localhost');
     url.hostname = 'site.localhost';
-    await page.route(/cloudflareinsights\.com|googletagmanager\.com/, (route) => route.abort());
+    await page.route(/cloudflareinsights\.com/, (route) => route.abort());
     await page.goto(url.toString());
     await expect(page.locator('script[src*="cloudflareinsights.com"]')).toHaveCount(1);
-    await expect(page.locator('script[src*="googletagmanager.com"]')).toHaveCount(1);
+    // GA4 was removed on 2026-12-12 and should stay out.
+    await expect(page.locator('script[src*="googletagmanager.com"]')).toHaveCount(0);
   });
 
   test('every major section renders', async ({ page }) => {

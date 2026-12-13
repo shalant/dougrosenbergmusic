@@ -63,11 +63,17 @@ Short list; the dated sections below keep the detail and history.
       `analytics-loader.test.js`. Page views recorded before this deploys are inflated, so compare
       visits, not page views, across that date. After deploying, scroll the live page once and
       confirm Cloudflare adds one page view.
-- [ ] **GA4 records nothing for dougrosenberg.com.** `G-BGSJ1FWPTF` is the web stream of the
-      property "doug rosenberg music" (551764190, stream URL `https://dougrosenberg.com`). It had
-      zero events 2026-11-10 to 12-07 and Realtime stayed at 0, although the live tag loaded and
-      requested `/g/collect` (response status not seen). Next: visit on cellular, not in Firefox,
-      with no blocker, and watch Realtime.
+- [x] **Removed GA4** (2026-12-12, branch `remove-ga4-2026-12-12`). `G-BGSJ1FWPTF` had no data
+      in the property "doug rosenberg music" (551764190) although the live site sent hits that
+      Google accepted (204). They were consent denied (`gcs=G100`) with no way to grant consent.
+      Likely cause, not proved: Google uses such pings only for modeling, which needs far more
+      traffic than this site has. Removed the tag, the `cta_click`, `generate_lead` and
+      `sheet_music_download` events, and the Google hosts in the CSP. Don't re-add it without a
+      consent decision.
+- [x] **Scroll check on the live site** (2026-12-12): scrolling all 13 sections sent one
+      Cloudflare reporting request. The dashboard count was not checked.
+- [ ] **GA4 property cleanup (Doug).** The "Internal Traffic" filter was left Inactive on
+      2026-12-08. It no longer matters for this site now that nothing is sent.
 - Cloudflare, 30 days to 2026-12-08, bots excluded: 270 visits (US 220, China 30; 260 direct, 10
   from github.com; 180 mobile). Some are Doug's own visits.
 
