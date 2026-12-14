@@ -71,7 +71,12 @@ Short list; the dated sections below keep the detail and history.
       `sheet_music_download` events, and the Google hosts in the CSP. Don't re-add it without a
       consent decision.
 - [x] **Scroll check on the live site** (2026-12-12): scrolling all 13 sections sent one
-      Cloudflare reporting request. The dashboard count was not checked.
+      Cloudflare reporting request, and the dashboard showed one page view at that time. Last 24
+      hours, bots excluded: 4 page views, 4 visits. Page views from before the 2026-12-08 fix are
+      inflated, so compare visits across that date.
+- Where the stats are: Cloudflare > Web Analytics > `dougrosenbergmusic.doug-rosenberg.workers.dev`
+  (the beacon token belongs to that entry; its hosts are `dougrosenberg.com` and `www`). The
+  separate `dougrosenberg.com` entry shows 0, so don't read it as no traffic.
 - [ ] **GA4 property cleanup (Doug).** The "Internal Traffic" filter was left Inactive on
       2026-12-08. It no longer matters for this site now that nothing is sent.
 - Cloudflare, 30 days to 2026-12-08, bots excluded: 270 visits (US 220, China 30; 260 direct, 10
