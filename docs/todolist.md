@@ -1,48 +1,47 @@
 # Todo List
 
-**Status (2026-09-07/08, night):** hero/nav direction is locked (full-bleed graded hero + a TV/DR
-logo top-left linking home + icon-marked staff nav, "DEV" note linking to dougrosenbergdev.com).
-**The site is now fully live at https://dougrosenberg.com** — domain cutover complete and fully
-closed out: DNS propagated, Custom Domain attached, `astro.config.mjs` updated, old GitHub Pages
-site disabled, HTTPS enforced, Search Console verified with the sitemap submitted and indexed
-successfully. A same-evening SEO/GEO pass added `llms.txt`, a `WebSite` JSON-LD block, a working
-contact form (Worker + `send_email` binding), and closed Cloudflare's auto-injected AI-crawler
-block after Doug decided to allow AI training/citation — Lighthouse SEO reached 100 as a result.
-A handful of real bugs were caught and fixed along the way (stale CSP hashes silently breaking
-`StaffNav`'s script, three touch targets under 44px, a `.html`-URL redirect that would have failed
-Search Console verification, HTTPS not enforced). Only two items remain, both needing Doug directly:
-the 7 missing Sheet Music Library pieces (needs source files), and the larger "not urgent" decisions
-(light-mode, branch protection, logo timing) — see "Custom items" below. This doc tracks what's
-left, in order.
+**Current work is in "Open now" below.** The site is live at https://dougrosenberg.com.
 
 This project is also the reference build behind `career-development/projects/SITE_BUILD_CHECKLIST.md`
 and `career-development/docs/SITE_QUALITY_CHECKLIST.md` — those two are the master checklists (living
 docs, updated centrally when a new practice surfaces). This file doesn't duplicate them; it tracks
 this project's own custom items and where it stands against them.
 
-## Open now (checked 2026-11-24)
+## Open now (checked 2026-12-13)
 
-Short list; the dated sections below keep the detail and history.
+This is the only checklist of open work. The dated sections below are history and detail.
 
 **Needs Doug**
-- [ ] Phone: scrolling on cellular (Wi-Fi looked great 2026-11-24); bell player silent switch,
-      lock-screen controls and Save-Data; type and motion on a real iPhone, Mac or laptop.
-- [ ] Open the sheet-music viewer in a real browser (live headers re-checked 2026-11-24).
-- [ ] Source files for the 7 missing sheet music pieces.
-- [ ] Decisions: `worksFor` in the schema; one name and headline across both sites; branch
-      protection on `master`; non-name searches to target.
-- [ ] Align profiles (`docs/entity-consistency-checklist.md`).
-- [ ] Search Console: "Validate fix" on the 404 group.
-- [ ] Tell Goran and the other members about `/easternblok` (not recorded as done).
+- [ ] **The "Chicago Tribune" quote on the live site has no located source** (`About.astro`).
+      Find the article, remove the quote or reword the citation.
+- [ ] Real-device check: scrolling on cellular, bell player (silent switch, lock screen,
+      Save-Data), type and motion on an iPhone or Mac, haze smoothness, battery and frame rate.
+- [ ] Decide: the floating "now playing" chips; `worksFor` in the schema; one headline across
+      both sites; music or dev services as the primary goal; non-name searches to target; whether
+      sheet-music PDFs should rank; this repo as a client case study.
+- [ ] Turn on branch protection for `master` (confirmed off 2026-12-13).
+- [ ] Source files for the 7 missing sheet-music pieces (`TODO.md`).
+- [ ] Tell Goran and the other members about `/easternblok` (not recorded as done), and fill in
+      missing show cities and calendar gaps.
+- [ ] Align profiles, claim MusicBrainz and Discogs (`docs/entity-consistency-checklist.md`), then
+      share the band pages and ask for links from pages that name Doug.
+- [ ] Search Console: validate the 404 and noindex fixes, and compare with the 2026-09-30
+      baseline. Check Bing Webmaster Tools. Not checked 2026-12-13.
+- [ ] Monitoring: decide on a Cloudflare error-rate alert for the contact Worker.
 
 **Claude can do when asked**
-- [x] Fix the footer domain and the dead press links (`docs/site-audit-2026-11-24.md`). UX/UI re-score
-      the same day: good cop 95 / 94, bad cop 89 / 90.
-- [ ] Clear the remaining dev-tool `npm audit` findings; needs major upgrades such as `@lhci/cli`
-      (`docs/site-audit-2026-11-24.md`). The critical one was fixed 2026-11-24.
-- [ ] Move the `press-archive` backup to private Azure Blob (needs a storage account). Stopgap
-      made 2026-11-24: `OneDrive/Backups/press-archive/press-archive-2026-11-24.zip`
-      (290 files, sizes match the source).
+- [ ] **Mobile speed.** Lighthouse on the live site, 2026-12-13 (three mobile runs, local machine):
+      performance 85-88, LCP 3.3-3.6s (target 2.5s), FCP 2.3-2.5s, blocking 0ms, CLS 0. Start with
+      images: the About photo and album covers are far larger than shown (about 270 KiB to save).
+- [ ] `npm audit`: 33 findings including dev tools (1 critical, `cross-spawn`, dev only; 15 high);
+      4 moderate in production dependencies.
+- [ ] Accessibility: Lighthouse flags `label-content-name-mismatch` (the score is still 100).
+- [ ] Full browser run times out under load on this laptop; try `--workers=3`.
+- [ ] Press research leads and Wayback `archiveUrl`s (see the 2026-10-04 and 10-05 sections).
+- [ ] Move the `press-archive` backup to private Azure Blob. Stopgap zip from 2026-11-24 is in
+      OneDrive and is older than any later additions.
+- [ ] Dev site (its own repo): per-post FAQs, question-led articles, recheck its 404 validation.
+- [ ] Ongoing: keep facts and `dateModified` fresh; check AI-assistant and search mentions monthly.
 
 ## Stale browser tests (2026-12-12)
 
@@ -50,7 +49,7 @@ Short list; the dated sections below keep the detail and history.
       `right-half.spec.ts` still expected the Contact portrait at 4:5, which was dropped on
       2026-12-05; `theme.spec.ts` read the phone menu's theme switch after the press had closed
       the menu (since 2026-11-22). Site code is unchanged.
-- [ ] **The full run times out under load on this laptop.** 2026-12-12, default workers: 13
+- *(Open: tracked under "Open now".)* **The full run times out under load on this laptop.** 2026-12-12, default workers: 13
       failed; with `--workers=1` 12 of them passed (the 13th was the menu test above). Try
       `--workers=3`.
 
@@ -77,7 +76,7 @@ Short list; the dated sections below keep the detail and history.
 - Where the stats are: Cloudflare > Web Analytics > `dougrosenbergmusic.doug-rosenberg.workers.dev`
   (the beacon token belongs to that entry; its hosts are `dougrosenberg.com` and `www`). The
   separate `dougrosenberg.com` entry shows 0, so don't read it as no traffic.
-- [ ] **GA4 property cleanup (Doug).** The "Internal Traffic" filter was left Inactive on
+- [x] *Obsolete (checked 2026-12-13): nothing is sent to GA4 any more.* **GA4 property cleanup (Doug).** The "Internal Traffic" filter was left Inactive on
       2026-12-08. It no longer matters for this site now that nothing is sent.
 - Cloudflare, 30 days to 2026-12-08, bots excluded: 270 visits (US 220, China 30; 260 direct, 10
   from github.com; 180 mobile). Some are Doug's own visits.
@@ -99,7 +98,7 @@ One run each, no real-user field data ("No Data").
 
 Mobile is well above the "something in the 50s" predicted in the 2026-09-15 note below.
 
-- [ ] **Mobile LCP is 4.7s** (Google's "good" is 2.5s or less). Reported savings, mobile: images
+- *(Open: tracked under "Open now".)* **Mobile LCP is 4.7s** (Google's "good" is 2.5s or less). Reported savings, mobile: images
       308 KiB, unused JavaScript 74 KiB, cache lifetimes 45 KiB, legacy JavaScript 21 KiB,
       render-blocking requests 400ms.
       - **Investigated 2026-11-25** (local Lighthouse 12.1.0, mobile, against the live site; three
@@ -119,7 +118,7 @@ Mobile is well above the "something in the 50s" predicted in the 2026-09-15 note
         no interaction isn't counted by GA4 (Cloudflare Web Analytics still loads at once).
       - dougrosenbergdev's idle-after-load loader was tried first and changed nothing here: idle
         came at about 0.7s, before the headline paints at about 1.9s.
-- [ ] After merge and deploy: re-run pagespeed.web.dev, and check GA4 still records visits.
+- [x] *Done (checked 2026-12-13): Lighthouse re-run 2026-12-13; the GA4 half no longer applies.* After merge and deploy: re-run pagespeed.web.dev, and check GA4 still records visits.
 
 ### Trimming load animations one at a time (started 2026-11-26)
 
@@ -142,8 +141,8 @@ remove the least interesting animations one by one and measure each.
       uncovered part (local Lighthouse reproduced it, accessibility 0.96). Fixed 2026-12-02 by making the
       badge's box 32px (disc still 26px); local Lighthouse accessibility is now 1.00. Confirm on the live
       site after deploy.
-- [ ] Step 2, only if needed: photo print fade-up (light theme). Not needed as of 2026-11-26.
-- [ ] Step 3, only if needed: "TV" flicker (Doug leans to keep; tied to the title and logo).
+- [x] *Obsolete (checked 2026-12-13): not needed.* Step 2, only if needed: photo print fade-up (light theme). Not needed as of 2026-11-26.
+- [x] *Obsolete (checked 2026-12-13): not needed; the flicker stays unless Doug says otherwise.* Step 3, only if needed: "TV" flicker (Doug leans to keep; tied to the title and logo).
 
 ## Bell player (2026-11-22)
 
@@ -158,7 +157,7 @@ remove the least interesting animations one by one and measure each.
       dark hero at 640px and under; see the doc for the trade-offs. Doug: check it on your phone.
 - [x] **"Hear it" track list added to Recordings (2026-11-22)**: a plain list of the three tracks that drives
       the same player as the bell; see the doc. READMEs refreshed in the same branch.
-- [ ] **Doug: real-device check** of the bell and bar (iOS silent switch, lock-screen controls,
+- *(Open: tracked under "Open now".)* **Doug: real-device check** of the bell and bar (iOS silent switch, lock-screen controls,
       Save-Data) once the real files are in.
 
 ## Music-first direction (2026-10-25)
@@ -293,9 +292,9 @@ Desktop view, Lean haze, strength 0.65, smoke blob on, headline shading on, drif
       Workers Builds check on it), so the haze was not live until a later master merge triggered a
       build. Confirm the haze is live by looking for `haze-blob` in the live page's CSS before
       calling it deployed.
-- [ ] **Check on a real laptop and phone:** the frame rates below are headless Chromium with no
+- *(Open: tracked under "Open now".)* **Check on a real laptop and phone:** the frame rates below are headless Chromium with no
       GPU. If desktop feels choppy, lower the strength or drop a layer.
-- [ ] **Still undecided:** the floating "now playing" chips from the sax bell (Doug liked them;
+- *(Open: tracked under "Open now".)* **Still undecided:** the floating "now playing" chips from the sax bell (Doug liked them;
       he hasn't said whether to bring them back).
 - Measured in headless Chromium with no GPU (relative numbers only): everything on 12 fps vs 43
   for the photo alone; the old seven-layer haze was 6-9 fps.
@@ -316,7 +315,7 @@ Desktop view, Lean haze, strength 0.65, smoke blob on, headline shading on, drif
       failed in mobile WebKit; added `-webkit-backdrop-filter` to two rules. Opt-in
       `E2E_ENGINES=all` projects in `playwright.config.ts`. Details and the Windows-WebKit
       variable-font caveat in `docs/ui-assessment-2026-10-24.md`.
-- [ ] **Check the type on a real iPhone or Mac.** Playwright's Windows WebKit ignores variable-font
+- *(Open: tracked under "Open now".)* **Check the type on a real iPhone or Mac.** Playwright's Windows WebKit ignores variable-font
       weights, so it cannot show how Safari draws Fraunces and Work Sans.
 - [x] **Interaction-state pass:** hover cues on accordion rows, inline links and form fields; focus
       ring on the active Dev remote light; contact form marks invalid fields, focuses the first and
@@ -345,7 +344,7 @@ Desktop view, Lean haze, strength 0.65, smoke blob on, headline shading on, drif
       decide whether the archive pages and 404 should get it too (needs the lite script shared).
 - [x] **Tests:** `e2e/hero-haze.spec.ts` rewritten (drift at 1440/1024/768/390, lite via param,
       Save-Data, 3G, 2 GB, pause out of view, reduced motion); 9 of 13 fail on the old build.
-- [ ] **Still to check on a real phone:** that the drift is smooth and the battery cost is fine.
+- *(Open: tracked under "Open now".)* **Still to check on a real phone:** that the drift is smooth and the battery cost is fine.
       Try `?fx=lite` to see the fallback.
 
 ## Two fonts instead of three (2026-10-30)
@@ -773,8 +772,8 @@ Context: 2026-09-29 Search Console review. Legacy-URL 404s fixed in PR #55 (old
 crawled-not-indexed groups. Already in place: `Person` + `WebSite` JSON-LD, detailed `llms.txt`,
 semantic headings, title/meta description.
 
-- [ ] **Search Console follow-through**
-      - [ ] Check "Validate fix" results on the 404 / 5xx / crawled-not-indexed groups in 1-2 weeks
+- *(Open: tracked under "Open now".)* **Search Console follow-through**
+      - *(Open: tracked under "Open now".)* Check "Validate fix" results on the 404 / 5xx / crawled-not-indexed groups in 1-2 weeks
             (`/index.html` will stay "not indexed" by design — it 307s to `/`)
       - [x] "Request indexing" for `https://dougrosenberg.com/` (2026-09-29; URL was already indexed)
       - [x] "Validate fix" clicked on all three groups (2026-09-29); PR #55 is live and all 10
@@ -792,7 +791,7 @@ semantic headings, title/meta description.
             confirmed 301 → `/` on 2026-10-11 (also `/index.html` 307 → `/`, `/photogallery.html`
             301 → `/#gallery`). **Still to do:** "Validate fix" on the 404 group again (button
             in Search Console).
-      - [ ] **2026-10-24 "Excluded by 'noindex' tag" email (1 page, first detected 2026-10-16):**
+      - *(Open: tracked under "Open now".)* **2026-10-24 "Excluded by 'noindex' tag" email (1 page, first detected 2026-10-16):**
             the page is `https://www.dougrosenberg.com/press`, last crawled 2026-10-16 while it was
             still a `noindex` draft (out of draft 2026-10-23, PR #92 merged). Checked live: `/press`
             on both `www` and the apex returns 200 with no robots meta tag and no `X-Robots-Tag`
@@ -816,7 +815,7 @@ semantic headings, title/meta description.
             impressions in all). Re-check in a month.
       - [x] Confirm Manual actions and Security issues both clean — both "No issues detected"
             on the domain property (2026-10-11)
-- [ ] **Bing Webmaster Tools** (dougrosenberg.com wasn't set up before 2026-09-29)
+- *(Open: tracked under "Open now".)* **Bing Webmaster Tools** (dougrosenberg.com wasn't set up before 2026-09-29)
       - [x] Imported from Google Search Console (2026-09-29, Administrator role)
       - [x] `sitemap-index.xml` came in with the import (shows "Processing" 2026-09-30); recheck
             that it flips to Success with 1 URL discovered
@@ -856,7 +855,7 @@ semantic headings, title/meta description.
       Google rich results, and Google stopped showing FAQ rich results for most sites in 2023).
       The Schema Markup Validator (validator.schema.org) on the live URL the same day: 0 errors,
       0 warnings, 8 items (WebPage, 4 MusicAlbum, WebSite, Person, FAQPage).*
-- [ ] **Richer schema** — `Person`: `knowsAbout`, `alumniOf` (New England Conservatory), `image`,
+- *(Open: tracked under "Open now".)* **Richer schema** — `Person`: `knowsAbout`, `alumniOf` (New England Conservatory), `image`,
       `worksFor`; `MusicAlbum` for the recordings; `dateModified`. `ProfessionalService` schema
       belongs on dougrosenbergdev.com. *Status 2026-10-11: `knowsAbout`, `alumniOf`, `image`,
       `MusicAlbum` and `WebPage.dateModified` were already shipped (this item was stale). Added
@@ -865,16 +864,16 @@ semantic headings, title/meta description.
       `#person` entity instead of anonymous stubs (e2e test added; CSP hashes regenerated, still
       11). **Not added:** `worksFor` — nothing on the site confirms an employer or organisation,
       so it needs Doug's call (e.g. whether to point it at dougrosenbergdev.com).*
-- [ ] **Sheet-music PDFs as search content** — decide whether to make them rank ("Bach Arioso
+- *(Open: tracked under "Open now".)* **Sheet-music PDFs as search content** — decide whether to make them rank ("Bach Arioso
       trombone" style queries): would need real titles/text around each file, not just links.
-- [ ] **Off-site authority / entity consistency** — full checklist with profile URLs and the
+- *(Open: tracked under "Open now".)* **Off-site authority / entity consistency** — full checklist with profile URLs and the
       canonical bio in `docs/entity-consistency-checklist.md`. Manual steps: align every profile's
       bio + link, claim MusicBrainz/Discogs, collect third-party mentions, then add verified
       profiles to `sameAs` (BaseLayout + llms.txt).
-- [ ] **Measure GEO/AEO monthly** — Bing AI Performance citations (dev site: 0 at 2026-09-29),
+- *(Open: tracked under "Open now".)* **Measure GEO/AEO monthly** — Bing AI Performance citations (dev site: 0 at 2026-09-29),
       Search Console name-query position, and a manual "who is Doug Rosenberg" check across a few
       assistants.
-- [ ] **Dev-site content shaped for questions** — case studies / articles on dougrosenbergdev.com
+- *(Open: tracked under "Open now".)* **Dev-site content shaped for questions** — case studies / articles on dougrosenbergdev.com
       with a question as the heading and a direct answer first (e.g. what a band website costs),
       plus `Article`/`HowTo`/`Service` schema where it fits.
 - [x] **Live check of intro/FAQ/schema deploy (2026-09-30)** — intro, FAQ, `FAQPage` JSON-LD and
@@ -961,7 +960,7 @@ semantic headings, title/meta description.
       `rgba(10,14,23,0.55)` to `0.65` (+10 points of alpha; Doug asked for "10% more opaque").
       **Open question:** whether to add a dedicated Education section — see Doug's decision;
       education currently lives under Career Highlights and the FAQ.
-- [ ] **Sheet-music viewer didn't render PDFs inline (found 2026-09-30; fix in PR, NOT yet
+- [x] *Done (checked 2026-12-13): a PDF opened inline on the live site in Chrome, 2026-12-13.* **Sheet-music viewer didn't render PDFs inline (found 2026-09-30; fix in PR, NOT yet
       verified live).** Picking a piece showed a blocked/blank frame; the PDF only worked via
       "Open in new tab". Cause: `public/_headers`' global `X-Frame-Options: DENY` and CSP
       `frame-ancestors 'none'` also applied to `/sheetmusic/*`, so the browser refused the
@@ -974,21 +973,21 @@ semantic headings, title/meta description.
       **2026-10-24:** live `curl -I` of `/sheetmusic/adagio-and-allegro-handel.pdf` returns 200
       with `x-frame-options: SAMEORIGIN`, and `/` still returns `DENY` + CSP, so the header fix
       is deployed. Only the real-browser check of the viewer is outstanding (Doug).
-- [ ] **Freshness** — keep facts current, update `dateModified`, revisit periodically.
-- [ ] **Same audit on dougrosenbergdev.com** — repair already shipped separately (PR #28 in that
+- *(Open: tracked under "Open now".)* **Freshness** — keep facts current, update `dateModified`, revisit periodically.
+- *(Open: tracked under "Open now".)* **Same audit on dougrosenbergdev.com** — repair already shipped separately (PR #28 in that
       repo: 500s on unmatched URLs, robots.txt sitemap pointer); "Validate fix" started on Redirect
       error and Not found (404) in Search Console. Live check 2026-09-30: all 24 sitemap URLs
       return 200 with no redirects. Recheck validation ~2026-10-13.
-- [ ] **Decide name + positioning, then align both sites** — found 2026-09-30: dougrosenbergdev.com
+- *(Open: tracked under "Open now".)* **Decide name + positioning, then align both sites** — found 2026-09-30: dougrosenbergdev.com
       says "Douglas Rosenberg — Full-Stack .NET Developer / ERP" (Person schema, meta author, titles);
       dougrosenberg.com says "Doug Rosenberg", web designer for musicians and small businesses. Two
       name forms and two headline jobs weakens entity resolution for search and AI assistants. Needs
       Doug's call on the canonical name and headline before any change (see
       `docs/entity-consistency-checklist.md`).
-- [ ] **Dev-site blog: per-post FAQs + `dateModified`** — only 1 of 9 posts defines `faqs`, none has
+- *(Open: tracked under "Open now".)* **Dev-site blog: per-post FAQs + `dateModified`** — only 1 of 9 posts defines `faqs`, none has
       `dateModified` (schema code already supports both). FAQs are Doug's voice: draft for approval;
       set `dateModified` only when a post is actually revised.
-- [ ] **Baseline metrics recorded 2026-09-30 (Google Search Console, last 28 days)** — recheck
+- *(Open: tracked under "Open now".)* **Baseline metrics recorded 2026-09-30 (Google Search Console, last 28 days)** — recheck
       ~2026-10-13 for before/after:
       - dougrosenberg.com: 5 clicks, 78 impressions, avg position 5.9; only name queries
         ("doug rosenberg" 40 impressions, "douglas rosenberg" 1); Domain property still processing
@@ -1091,7 +1090,7 @@ semantic headings, title/meta description.
           / 1); home page recrawled 2026-10-11 (106.2KB, 200). I did not check whether the 5 URLs
           submitted 2026-10-11 are the new indexed one.
 
-- [ ] **2026-10-15 — Getting more traffic (plan after the recheck above).** Real traffic is about
+- *(Open: tracked under "Open now".)* **2026-10-15 — Getting more traffic (plan after the recheck above).** Real traffic is about
       190 visits / 30 days, nearly all direct or name searches. Off-site links and mentions
       will move that more than on-site tweaks. Status:
       - [x] **Stop counting localhost.** The Cloudflare beacon and gtag.js are now injected by the
@@ -1142,24 +1141,24 @@ semantic headings, title/meta description.
             and state count in the story are computed from `eastern-blok-shows.json`. Still open:
             the "year to confirm" notes on the first two albums (some sources say 2005 for the
             first, All About Jazz lists 2008 for *Folk Tales*); they stay visible on the page.
-      - [ ] **Share the new pages where people already are** (needs Doug; I can't post). Facebook
+      - *(Open: tracked under "Open now".)* **Share the new pages where people already are** (needs Doug; I can't post). Facebook
             already sent visits. Eastern Blok's own channels, Chicago/Balkan music groups, venues
             and bandmates linking to the show history. Blocked on `/easternblok` leaving draft,
             since it carries `noindex` (sharing the link still works, it just won't rank).
-      - [ ] **Claim and align profiles** (needs Doug): same name, bio and site link on LinkedIn,
+      - *(Open: tracked under "Open now".)* **Claim and align profiles** (needs Doug): same name, bio and site link on LinkedIn,
             GitHub, Bandcamp, Discogs, MusicBrainz, All About Jazz musician pages (the archive has
             AAJ pages for Eastern Blok and Goran Ivanovic whose bios may allow a website link).
-      - [ ] **Pick 3-5 non-name searches to target.** Today only "doug rosenberg" shows up.
+      - *(Open: tracked under "Open now".)* **Pick 3-5 non-name searches to target.** Today only "doug rosenberg" shows up.
             Candidates: sheet music titles (the `/sheetMusic/` page already gets visits; the 7
             missing PDFs and the ranking decision are still open), "Eastern Blok Chicago",
             "jazz saxophone lessons Chicago", "website for my band".
-      - [ ] **Turn the press archive into links** (needs Doug to send). The archive has 39
+      - *(Open: tracked under "Open now".)* **Turn the press archive into links** (needs Doug to send). The archive has 39
             entries; the ones worth asking for a link to dougrosenberg.com (or `/easternblok` once
             it's live) are live pages that name Doug: All About Jazz (reviews and the Eastern Blok
             musician page), Minor7th, WBEZ Morning Show, Chicago Reader, Sun-Times, Jazz Review.
             Nothing was sent. A published link on a review matters more than any on-site change.
             Also depends on deciding the `/press` page's draft status.
-      - [ ] **Press for each Eastern Blok gig (started 2026-10-23).** Added 16 entries to
+      - *(Open: tracked under "Open now".)* **Press for each Eastern Blok gig (started 2026-10-23).** Added 16 entries to
             `site/src/data/eastern-blok-press.json` (all `approved: false`), each with a
             `showDates` list: four World Music Central tour releases (2006-03, 2007-07, 2008-03,
             2008-09, band copy, 53 dates between them), All About Jazz on the 2009-08-28 St. Louis
@@ -1175,7 +1174,7 @@ semantic headings, title/meta description.
             Next: retry Wayback for `chicagoreader.com/chicago/*` event pages, ask Doug for any
             clippings, and check each campus paper's own archive. Fredonia 2011-04-12 is still
             Access Denied.
-      - [ ] **Old easternblok.net second pass (2026-10-23).** The band's own 2008 Press and News
+      - *(Open: tracked under "Open now".)* **Old easternblok.net second pass (2026-10-23).** The band's own 2008 Press and News
             pages (Wayback 2008-06-09 and 2008-08-28, saved in `press-archive/easternblok-net-site/`)
             list reviews the earlier sessions never saw. Added 14 more entries to
             `eastern-blok-press.json` (all `approved: false`, 60 in total): WSKG/Scott Hollis review
@@ -1241,7 +1240,7 @@ semantic headings, title/meta description.
             Not checked on a phone (the browser window would not resize); desktop checked.
             Next: more searching (Tribune/Sun-Times archives, the print Reader, Snarky Puppy dates),
             and ask Doug to confirm the Montage and Chase Cafe entries are him.
-      - [ ] **Snarky Puppy tours (2026-10-23).** Eastern Blok supported Snarky Puppy on at least two
+      - *(Open: tracked under "Open now".)* **Snarky Puppy tours (2026-10-23).** Eastern Blok supported Snarky Puppy on at least two
             runs. 2008-10-28 Frequency, Madison and 2008-10-29 The Jazz Estate, Milwaukee are marked
             "with Snarky Puppy" on the band's old calendar (the show-log generator dropped those
             notes). The spring 2011 tour (Snarky Puppy's blog, "Spring Tour Dates!", 2011-03-13,
@@ -1257,9 +1256,9 @@ semantic headings, title/meta description.
             `press/easternblok-shows-overrides.json`, copied through by `easternblok-shows.cjs`, shown by
             `ShowLog.astro`; show list regenerated, only those rows changed). Snarky Puppy's own list has a separate University of Louisiana date that
             night without Eastern Blok; Doug said that one is not marked.
-      - [ ] **Decide the site's primary goal:** music (Eastern Blok, sheet music, lessons) or dev
+      - *(Open: tracked under "Open now".)* **Decide the site's primary goal:** music (Eastern Blok, sheet music, lessons) or dev
             services. The audiences and search terms differ; traffic grows faster with one.
-      - [ ] **Recheck in ~1 week:** Bing Site Explorer last-crawl date for `/` (submitted
+      - [x] *Obsolete (checked 2026-12-13): the one-week window passed; see Search Console under Open now.* **Recheck in ~1 week:** Bing Site Explorer last-crawl date for `/` (submitted
             2026-10-15 23:21 CT), Search Console, and Cloudflare filtered to the two real hostnames
             (`dougrosenberg.com`, `www.dougrosenberg.com`).
 
@@ -1467,7 +1466,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
 
 ## Custom items (this project specifically)
 
-- [ ] **Sheet Music Library is missing 7 pieces** that exist on the live dougrosenberg.com
+- *(Open: tracked under "Open now".)* **Sheet Music Library is missing 7 pieces** that exist on the live dougrosenberg.com
       (Blazor) site: Ferling #12 alla furioso, Ferling #6 G major, Ferling #8, Ferling #18 in Bb,
       New York, Spiderman (Cl), Super Mario (Bb). Need the source PDF/image for each before they
       can be added to `site/src/components/SheetMusicLibrary.astro`. (See also root `TODO.md`.)
@@ -1560,14 +1559,14 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
             "Not Spam" trains Gmail's per-sender filter for future messages from
             `contact@dougrosenberg.com`. If this doesn't improve with real usage over time, revisit
             then — not something to chase further right now.
-- [ ] **No branch protection on `master`** (checked 2026-09-07 via `gh api repos/.../branches/
+- *(Open: tracked under "Open now".)* **No branch protection on `master`** (checked 2026-09-07 via `gh api repos/.../branches/
       master/protection` — 404, confirmed off; re-checked and still off as of the 2026-09-16 full
       checklist pass below). A real `SITE_QUALITY_CHECKLIST.md` Security item,
       but deliberately not enabled here without asking first — the wrong rule (e.g. "require an
       approving review") would block solo merging on a single-contributor repo like this one.
       Worth deciding what protection actually makes sense here (e.g. "require status checks to
       pass" without requiring a review) rather than defaulting to GitHub's stricter presets.
-- [ ] Once the checklist pass is clean, consider whether this project becomes an informal
+- *(Open: tracked under "Open now".)* Once the checklist pass is clean, consider whether this project becomes an informal
       case-study reference for the client-musician-site pitch (`SITE_BUILD_CHECKLIST.md`'s whole
       reason for existing) — not a launch requirement, just worth deciding deliberately rather
       than defaulting either way.
@@ -1705,7 +1704,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
               documented pattern; local cookie-behavior verification was inconclusive
               (`localhost`'s cookie jar in this browser profile is contaminated by unrelated
               past projects) — real confirmation needs a check against production after deploy.
-- [ ] **Lighthouse mobile performance score investigation (2026-09-15) — deferred, not urgent.**
+- [x] *Obsolete (checked 2026-12-13): superseded by the 2026-12-13 measurement; GTM is gone.* **Lighthouse mobile performance score investigation (2026-09-15) — deferred, not urgent.**
       Mobile score sat at 50/100 (desktop: 95/100) under Lighthouse's default *simulated*
       throttling. Chased it in order: froze the hero's continuous mobile/tablet animations (haze
       drift, title shimmer, terminal cursor blink) to their static resting frame in
@@ -1721,7 +1720,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       caveat: PageSpeed Insights, what an outside visitor or prospective client would actually
       check, uses the same simulated method by default - the public-facing number would likely
       still show something in the 50s despite the real experience being fast.
-      - [ ] **If ever pursued:** move GTM off the main thread via Astro's official Partytown
+      - [x] *Obsolete (checked 2026-12-13): GTM is gone.* **If ever pursued:** move GTM off the main thread via Astro's official Partytown
             integration (`astro add partytown`; wrap the two GTM `<script>` tags with
             `type="text/partytown"`) - confirmed the single largest remaining *real* (not
             simulated) contributor. Estimated impact on the simulated score: modest, roughly
@@ -1784,7 +1783,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       **Real gap found and fixed while at it: `ui-lab` had no `CLAUDE.md` at all, unlike
       `dougrosenbergmusic`/`haxbyte` - added one with the same "always a branch, never main"
       principle (no work-hours restriction, since this repo has no deploy cadence to protect).
-- [ ] **Tech-debt / hygiene findings from a harsh code-quality + git-status review (2026-09-15),
+- [x] *Done (checked 2026-12-13): the one item left, monitoring, is under Open now.* **Tech-debt / hygiene findings from a harsh code-quality + git-status review (2026-09-15),
       Doug asked for a cold grade — landed on a C+.** Not urgent, but real; parking here so they
       don't get lost. None of these were introduced by tonight's work, all pre-existing.
       - [x] **`"strict": true` in `tsconfig.json` is unenforced — fixed 2026-09-27 night**, branch
@@ -1823,7 +1822,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       - [x] **Dead code: `site/src/components/LeadSheetBar.astro`** — re-checked 2026-09-27, already
             gone (`git log` shows it deleted in commit `7445650`, predates this session). No action
             needed; closing this out.
-      - [ ] **No monitoring/alerting.** Investigated 2026-09-27 night — a real code-level fix here
+      - *(Open: tracked under "Open now".)* **No monitoring/alerting.** Investigated 2026-09-27 night — a real code-level fix here
             (a paged alert) needs an external notification channel (Slack webhook URL, a monitoring
             account, etc.) that only Doug can provide/authorize, same reasoning as the Email Routing
             dashboard step above; not something to wire up silently. Concrete zero-code option worth
@@ -2005,7 +2004,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
         real gaps logged above, in no particular order — the 14 touch targets, GA4 Key Events +
         internal-traffic filter, and the multi-CTA audit. Nothing blocking; just picking back up
         whenever Doug's next back at this.
-- [ ] **GA4 shows almost no real traffic — needs a clean-browser check before trusting the numbers
+- [x] *Obsolete (checked 2026-12-13): GA4 removed 2026-12-12.* **GA4 shows almost no real traffic — needs a clean-browser check before trusting the numbers
       (found 2026-09-16 evening).** Checked the live property (`doug rosenberg music`,
       `G-BGSJ1FWPTF`) directly in GA4: Realtime overview showed 0 active users in the last 30 min
       and last 5 min, map empty, every breakdown "No data available." The Home snapshot's last-7-days
@@ -2043,7 +2042,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
             correct `tid=G-BGSJ1FWPTF`. **Not yet confirmed: real data actually landing in the GA4
             dashboard itself** — needs Doug's own login to check Realtime/reports after a few days
             of live traffic now that hits are actually leaving the browser.
-      - [ ] **New finding, 2026-09-27 night — the real pageview beacon gets HTTP 503, not 204.**
+      - [x] *Obsolete (checked 2026-12-13): GA4 removed 2026-12-12.* **New finding, 2026-09-27 night — the real pageview beacon gets HTTP 503, not 204.**
             Loaded the live production site (`https://dougrosenberg.com`) in Claude's browser-
             automation profile and captured network traffic directly (not just console state, this
             time). `window.gtag`/`window.dataLayer` are correct this session (not stripped — the
@@ -2248,7 +2247,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       - [x] CSP hash maintenance automated (`npm run verify-csp`, `--write` mode, CI-gated)
       - [x] `folk-tales.jpg` recompressed (-155KB)
       - [x] Dead-code item confirmed already resolved (predates this session)
-      - [ ] Monitoring/alerting — investigated, needs a Doug decision (dashboard notification or an
+      - *(Open: tracked under "Open now".)* Monitoring/alerting — investigated, needs a Doug decision (dashboard notification or an
             external channel), not something to wire up unilaterally
       - **Deliberately not done:** GTM → Partytown migration — touches the same code path as the
         still-open GA4 investigation, would confound it further
@@ -2258,18 +2257,18 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
         detail and the still-open question of whether this reproduces for real visitors.
       - All local gates green before handing back: `npm run check`, `npm run lint`, `npm run build`,
         `npm run verify-csp`, and the full Playwright suite (33 passed, 5 skipped as expected).
-- [ ] **2026-10-04 — Eastern Blok / Goran Ivanovic Group press archive, branch
+- *(Open: tracked under "Open now".)* **2026-10-04 — Eastern Blok / Goran Ivanovic Group press archive, branch
       `eastern-blok-press-2026-10-04`.** Added `site/src/data/eastern-blok-press.json`: 12 items
       (album reviews, previews, interviews, one fan concert recording), pull quotes only, each with
       a `verified` flag and accessed date. Not yet wired into any page; nothing on the site reads it.
       - [x] Found and read: AllAboutJazz reviews of *Goran Ivanovic Group* (2006) and *Folk Tales*
             (2008), Scene Point Blank, WYCE, Obscure Sound, CityBeat, AnnArbor.com
-      - [ ] No independent *Underwater* (2011) review found; no post-show concert reviews found
-      - [ ] LA Times / Downbeat / Acoustic Guitar / Minor 7th quotes exist only in the band's own
+      - *(Open: tracked under "Open now".)* No independent *Underwater* (2011) review found; no post-show concert reviews found
+      - *(Open: tracked under "Open now".)* LA Times / Downbeat / Acoustic Guitar / Minor 7th quotes exist only in the band's own
             2008 bio on AllAboutJazz; locate the originals before publishing them as verified
-      - [ ] Still unsearched: AllMusic (403), Amazon/CD Baby customer reviews, Chicago Reader and
+      - *(Open: tracked under "Open now".)* Still unsearched: AllMusic (403), Amazon/CD Baby customer reviews, Chicago Reader and
             Time Out Chicago archives, Doug's own press-kit files
-      - [ ] Folk Tales year conflict: reviews date from 2007, AllAboutJazz lists 2008. Confirm
+      - *(Open: tracked under "Open now".)* Folk Tales year conflict: reviews date from 2007, AllAboutJazz lists 2008. Confirm
       - [x] Decide whether and how to show a "Press" section (the 6/10 Scene Point Blank review
             is part of the honest record). Decided 2026-10-15, see "Press on the site" below
       - [x] 2026-10-05: grew to 28 entries (added Chicago Reader, Minor 7th, Guitar One, DownBeat
@@ -2285,13 +2284,13 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
             discusses Eastern Blok and *Underwater*, so the entry is now `verified`. Saved copies of
             4 more entries; 24 of 31 now have an `archive`. Dry-run merge with `press/candidates.json`:
             39 entries, 0 warnings.
-      - [ ] Still open: the Fredonia release (Access Denied in Chrome too), the three Amazon pages
+      - *(Open: tracked under "Open now".)* Still open: the Fredonia release (Access Denied in Chrome too), the three Amazon pages
             (customer reviews; blocked to the tools, check by hand), chamber-music.org (certificate
             error, not bypassed). No save for Bennington (404), the Head-Fi post (no exact page), or
             the AllAboutJazz musician bio (404).
-      - [ ] Local-paper searches for the 2008 tour cities and the student-paper archives for the
+      - *(Open: tracked under "Open now".)* Local-paper searches for the 2008 tour cities and the student-paper archives for the
             campus stops are still to do
-- [ ] **2026-10-05 — Press and review archive for Doug (the CD *Better Than TV*, sideman work, live
+- *(Open: tracked under "Open now".)* **2026-10-05 — Press and review archive for Doug (the CD *Better Than TV*, sideman work, live
       shows), branches `better-than-tv-reviews-2026-10-04` and `press-json-regen-2026-10-05`.**
       Started from "collect every review of *Better Than TV* in one place." Everything lives in
       `press/`: `candidates.json` (this session's index), `site/src/data/eastern-blok-press.json`
@@ -2305,30 +2304,30 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       - [x] Result: **no review of *Better Than TV* has been found.** What exists is sideman and
             band coverage, listings and promo copy, each tagged `about` (`this-cd`, `other-album`,
             `person`) so none is mistaken for a CD review
-      - [ ] Find the original Chicago Tribune article behind the bio quote ("fearlessness of spirit
+      - *(Open: tracked under "Open now".)* Find the original Chicago Tribune article behind the bio quote ("fearlessness of spirit
             and a robustness of tone..."). It was already in use by 2013-11-03, so it predates the
             CD and is not a review of it. Chicago Public Library card gives free Tribune and
             Sun-Times archives; try 2008-2013
-      - [ ] Gmail search for reviews and press clips: the connector signed in but every search
+      - *(Open: tracked under "Open now".)* Gmail search for reviews and press clips: the connector signed in but every search
             failed with "Insufficient scope". Disconnect and reconnect in `/mcp`, and if that fails
             remove the app at myaccount.google.com/permissions and re-consent with every box ticked
-      - [ ] Doug's own concert reviews (Bob Moses; Ernest Dawkins' Live the Spirit) and the
+      - *(Open: tracked under "Open now".)* Doug's own concert reviews (Bob Moses; Ernest Dawkins' Live the Spirit) and the
             reviews of a Robert "Baabe" Irving III album. Web search found nothing that names Doug
             (the AllAboutJazz Irving piece mentions Marlene Rosenberg, not Doug; he is not on the
             *Our Space in Time* personnel). Needs links or files from Doug
-      - [ ] Open leads are in `press/press.json` under `unfetchedLeads` (Constellation 404,
+      - *(Open: tracked under "Open now".)* Open leads are in `press/press.json` under `unfetchedLeads` (Constellation 404,
             Chicago Collections is a JavaScript page, AAJ Eastern Blok artist page, others)
-      - [ ] 29 of the 31 Reader weekly-listing pages were only matched by name, not read; the
+      - *(Open: tracked under "Open now".)* 29 of the 31 Reader weekly-listing pages were only matched by name, not read; the
             saved pages are in `../press-archive/chireader-trg-listings-2003-2004/pages/`
-      - [ ] Print-era coverage that web search can't reach: Chicago Reader print archive, local
+      - *(Open: tracked under "Open now".)* Print-era coverage that web search can't reach: Chicago Reader print archive, local
             and student papers, anything Doug has as scans or press-kit files
-      - [ ] **Back up `../press-archive/`.** Only on this disk (about 13 MB and growing). Plan: a
+      - *(Open: tracked under "Open now".)* **Back up `../press-archive/`.** Only on this disk (about 13 MB and growing). Plan: a
             private Azure Blob container, `az login` or a SAS token scoped to that one container,
             no storage account keys. Pick the storage account first. A copy into a cloud-synced
             folder works as a stopgap
-      - [ ] Photos: `save-page.cjs` saves `images.txt` (URLs only), no images. Pick the ones that
+      - *(Open: tracked under "Open now".)* Photos: `save-page.cjs` saves `images.txt` (URLs only), no images. Pick the ones that
             matter (band shots, album art) and save them into `press-archive/<id>/images/`
-      - [ ] No entry has an `archiveUrl` of its own yet. Submitting URLs to the Wayback Machine's
+      - *(Open: tracked under "Open now".)* No entry has an `archiveUrl` of its own yet. Submitting URLs to the Wayback Machine's
             Save Page Now is an outward action; do it with Doug's OK
       - [x] Every entry is `approved: false`. Doug needs to choose which can be used publicly and
             *Done, checked 2026-11-24: Doug: all press is approved. 81 of 85 entries are `approved: true`; the other 4 are listener comments and a concert recording, which the site never shows.*
@@ -2343,7 +2342,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       - **Deliberate rule for this archive:** several other Rosenbergs show up in results (bassist
         Marlene, guitarist Jimmy, reedist Scott). Check the text names Doug before adding an
         entry, and record collisions under `rejected`. Quotes stay short and attributed.
-- [ ] **2026-10-15 — Press on the site: a home-page section, an Eastern Blok archive page, maybe a
+- [x] *Done (checked 2026-12-13): the home section, `/press` and `/easternblok` are live.* **2026-10-15 — Press on the site: a home-page section, an Eastern Blok archive page, maybe a
       `/press` page.** Decided with Doug 2026-10-15. Of the 39 entries in `press/press.json`, 31 are
       about Eastern Blok or the Goran Ivanovic Group and 8 are about Doug alone; 18 name Doug. So
       the band page is the natural home for most of the press, and a separate `/press` page would
@@ -2394,7 +2393,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
             and Contact). No carousel or auto-scroll: hidden quotes go unread and are weaker for
             AI engines. Needs a `StaffDivider`, a nav decision, schema for the reviews, CSP hash
             regen if any inline script or JSON-LD changes, and an e2e test
-      - [ ] **3. Eastern Blok archive page** at `/easternblok` (path chosen by Doug 2026-10-15;
+      - [x] *Done (checked 2026-12-13): `/easternblok` is live and indexable; member notice is under Open now.* **3. Eastern Blok archive page** at `/easternblok` (path chosen by Doug 2026-10-15;
             this is the next step): the band's story, members, albums
             (*Folk Tales*, *Underwater*; *Folk Tales* year conflict above), photos, and its press.
             The band ended in 2012. **The Goran Ivanovic Group became Eastern Blok** (confirmed by
@@ -2469,12 +2468,12 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
       - [x] 2026-10-15: Doug confirmed the seven 2012 shows (only ever announced on the old
             site) happened. Recorded in `press/easternblok-shows-overrides.json` with a
             `confirmed` note; counts are now 221 played, 11 announced, 21 recording-only
-      - [ ] **Missing cities (Doug):** 16 shows still have no city (Doug filled in 49 of 65 on
+      - *(Open: tracked under "Open now".)* **Missing cities (Doug):** 16 shows still have no city (Doug filled in 49 of 65 on
             2026-10-15; "City, ST" typed into `city` is split automatically). The old site
             listed only the venue. They're listed with `"city": null` in
             `press/easternblok-shows-overrides.json`; fill in city and region, then run
             `node press/easternblok-shows.cjs --out site/src/data/eastern-blok-shows.json`
-      - [ ] **Show history gaps:** no calendar was saved for December 2008 to mid-June 2009,
+      - *(Open: tracked under "Open now".)* **Show history gaps:** no calendar was saved for December 2008 to mid-June 2009,
             and pre-2007 Goran Ivanovic Group shows are known only from recordings (the 2003-04
             Chicago Reader listings in `press/candidates.json` aren't merged in yet). Doug's
             flyers, emails or a gig spreadsheet could fill these
@@ -2490,10 +2489,10 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
             (`http-server` removed); (2) `/press` still asserted `noindex` and one result row; (3)
             the sitemap test still said `/press` must be absent. All three updated; e2e is 155
             passed, 27 skipped, and `npm test` 64 pass.*
-      - [ ] **Merge note:** PR #78 (IndexNow, JSON-LD `@id` links) also changes the CSP hash
+      - [x] *Obsolete (checked 2026-12-13): PR #78 merged.* **Merge note:** PR #78 (IndexNow, JSON-LD `@id` links) also changes the CSP hash
             list and `index.astro`'s schema; whichever merges second needs
             `npm run build && npm run verify-csp -- --write`
-      - [ ] **4. Decide on `/press`** after the band page exists: build it only if enough isn't
+      - [x] *Done (checked 2026-12-13): `/press` is live.* **4. Decide on `/press`** after the band page exists: build it only if enough isn't
             already on the band page. If both exist, each entry lives in one place (band press on
             the band page, `/press` links to it) so there aren't two copies to maintain
       - [x] **Multi-page groundwork (needed for 3 and 4).** Done 2026-10-15 in the branch above
@@ -2502,7 +2501,7 @@ dougrosenbergdev repo claiming this site had the same gap was wrong.
             New pages need: nav that works off the home page (`StaffNav` links are in-page
             anchors), shared layout/meta per page, sitemap entries, per-page JSON-LD and CSP
             hashes, `llms.txt` update, e2e coverage, and an IndexNow run after deploy
-      - [ ] **The live "Chicago Tribune" quote** in `site/src/components/About.astro` has no
+      - *(Open: tracked under "Open now".)* **The live "Chicago Tribune" quote** in `site/src/components/About.astro` has no
             located source (see the Tribune item above). Doug to choose: find the article, remove
             the quote, or reword the citation so it doesn't read as a review of the CD. Settle it
             before the Press section goes up next to sourced quotes
