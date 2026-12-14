@@ -31,12 +31,16 @@ This is the only checklist of open work. The dated sections below are history an
 
 **Claude can do when asked**
 - [ ] **Mobile speed.** Lighthouse on the live site, 2026-12-13 (three mobile runs, local machine):
-      performance 85-88, LCP 3.3-3.6s (target 2.5s), FCP 2.3-2.5s, blocking 0ms, CLS 0. Start with
-      images: the About photo and album covers are far larger than shown (about 270 KiB to save).
+      performance 85-88, LCP 3.3-3.6s (target 2.5s), FCP 2.3-2.5s, blocking 0ms, CLS 0. Those
+      runs were before the image resize below; re-measure the live site. What is still flagged is
+      small (about 53 KiB, mostly the hero photo), so the next step is finding what delays LCP.
+- [x] Served the Recordings covers and About photo as right-sized WebP, and fixed the track
+      buttons' `label-content-name-mismatch` (2026-12-13, branch `images-a11y-2026-12-13`). Run
+      `node scripts/bake-photo-grades.mjs` after changing a cover or that photo.
 - [ ] `npm audit`: 33 findings including dev tools (1 critical, `cross-spawn`, dev only; 15 high);
       4 moderate in production dependencies.
-- [ ] Accessibility: Lighthouse flags `label-content-name-mismatch` (the score is still 100).
-- [ ] Full browser run times out under load on this laptop; try `--workers=3`.
+- [x] Full browser run: use `npx playwright test --workers=3` on this laptop. 2026-12-13: 523
+      passed, 55 skipped, no failures (one run; the default worker count timed out on 2026-12-12).
 - [ ] Press research leads and Wayback `archiveUrl`s (see the 2026-10-04 and 10-05 sections).
 - [ ] Move the `press-archive` backup to private Azure Blob. Stopgap zip from 2026-11-24 is in
       OneDrive and is older than any later additions.

@@ -71,3 +71,19 @@ for (const name of ['better-than-tv', 'goran-ivanovic-group', 'underwater', 'fol
   const info = await sharp(path.join(pub, 'albums', `${name}.jpg`)).resize(160, 160, { fit: 'cover' }).webp({ quality: 80 }).toFile(out);
   console.log(`albums/${name}-160.webp  ${(info.size / 1024).toFixed(1)} KB`);
 }
+
+// Right-sized WebP copies for the Recordings covers and the About photo
+// (2026-12-13): Lighthouse counted about 270 KB of oversized images. A phone
+// row shows a cover at 112px, the lead cover on desktop at about 500px. The
+// last width is capped at the source's own, never enlarged.
+async function sizes(input, widths) {
+  for (const width of widths) {
+    const out = input.replace(/\.jpg$/, `-${width}w.webp`);
+    const info = await sharp(input).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(out);
+    console.log(`${path.relative(pub, out)}  ${(info.size / 1024).toFixed(1)} KB  ${info.width}px`);
+  }
+}
+for (const name of ['better-than-tv', 'goran-ivanovic-group', 'underwater', 'folk-tales']) {
+  await sizes(path.join(pub, 'albums', `${name}.jpg`), [240, 360, 500]);
+}
+await sizes(path.join(pub, 'gallery', 'sepia-graded.jpg'), [700, 900, 1080]);

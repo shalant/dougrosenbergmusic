@@ -8,7 +8,7 @@ const tags = ['Saxophones, flutes, clarinets', 'Composition and arranging', 'Edu
       {/* Not the hero photo (2026-11-15): the hero print and this one were the same
           picture one screen apart, in the same brass frame (light bad cop). The warm
           studio portrait from the gallery reel; Contact uses formal.jpg. */}
-      <img class="about__photo" src={`${import.meta.env.BASE_URL}images/gallery/sepia-graded.jpg`} alt="Doug Rosenberg in a studio portrait, holding a saxophone" width="1080" height="1080" loading="lazy" decoding="async" />
+      <img class="about__photo" src={`${import.meta.env.BASE_URL}images/gallery/sepia-graded.jpg`} srcset={[700, 900, 1080].map((w) => `${import.meta.env.BASE_URL}images/gallery/sepia-graded-${w}w.webp ${w}w`).join(', ')} sizes="(max-width: 800px) 350px, 450px" alt="Doug Rosenberg in a studio portrait, holding a saxophone" width="1080" height="1080" loading="lazy" decoding="async" />
     </figure>
 
     <div class="about__body scroll-rise">
