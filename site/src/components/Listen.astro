@@ -62,6 +62,9 @@ const albums = [
                     <svg class="hear__i-pause" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" /></svg>
                   </span>
                   <span class="hear__name">{t.title}</span>
+                  {/* The space keeps the visible text "Title 6:57", matching the
+                      button's label; without it the two run together. */}
+                  {' '}
                   {t.length && <span class="hear__time">{t.length}</span>}
                 </button>
               </li>
@@ -74,7 +77,7 @@ const albums = [
     <div class="listen__grid">
       {albums.map((album, i) => (
         <a class={i === 0 ? 'album album--lead scroll-rise' : 'album scroll-rise'} style={`--i:${i}`} href={album.url} target="_blank" rel="noopener noreferrer">
-          <span class="album__art"><img class="album__cover" src={`${import.meta.env.BASE_URL}${album.cover.replace(/^\//, '')}`} alt={`${album.title} album cover`} loading="lazy" /></span>
+          <span class="album__art"><img class="album__cover" src={`${import.meta.env.BASE_URL}${album.cover.replace(/^\//, '')}`} srcset={[240, 360, 500].map((w) => `${import.meta.env.BASE_URL}${album.cover.replace(/^\//, '').replace(/\.jpg$/, `-${w}w.webp`)} ${w}w`).join(', ')} sizes={`(max-width: 520px) 112px, (max-width: 759px) 50vw, ${i === 0 ? '540px' : '190px'}`} alt={`${album.title} album cover`} loading="lazy" /></span>
           <div class="album__body">
             <h3 class="album__title">{album.title}</h3>
             <p class="album__blurb">{album.blurb}</p>
