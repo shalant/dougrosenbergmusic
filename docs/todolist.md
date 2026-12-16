@@ -31,9 +31,13 @@ This is the only checklist of open work. The dated sections below are history an
 
 **Claude can do when asked**
 - [ ] **Mobile speed.** Lighthouse on the live site, 2026-12-13 (three mobile runs, local machine):
-      performance 85-88, LCP 3.3-3.6s (target 2.5s), FCP 2.3-2.5s, blocking 0ms, CLS 0. Those
-      runs were before the image resize below; re-measure the live site. What is still flagged is
-      small (about 53 KiB, mostly the hero photo), so the next step is finding what delays LCP.
+      performance 85-88, LCP 3.3-3.6s (target 2.5s), FCP 2.3-2.5s, blocking 0ms, CLS 0.
+      **After the image resize (live, 2026-12-15, same machine and method):** page weight 598 to
+      about 375 KiB; mobile performance 92, 83, 82, LCP 3.0-3.8s; desktop 89, LCP 1.45s. So the
+      weight fell by more than a third and the scores did not move beyond run-to-run noise (the
+      three mobile runs span 10 points). Images are not what delays LCP; the headline is the LCP
+      element (see 2026-11-25), so look at its render delay next. Compare in batches of three or
+      more, on one machine.
 - [x] Served the Recordings covers and About photo as right-sized WebP, and fixed the track
       buttons' `label-content-name-mismatch` (2026-12-13, branch `images-a11y-2026-12-13`). Run
       `node scripts/bake-photo-grades.mjs` after changing a cover or that photo.
