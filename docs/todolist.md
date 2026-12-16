@@ -30,10 +30,28 @@ This is the only checklist of open work. The dated sections below are history an
 - [ ] Monitoring: decide on a Cloudflare error-rate alert for the contact Worker.
 
 **Claude can do when asked**
-- [ ] **Mobile speed.** Lighthouse on the live site, 2026-12-13 (three mobile runs, local machine):
-      performance 85-88, LCP 3.3-3.6s (target 2.5s), FCP 2.3-2.5s, blocking 0ms, CLS 0. Those
-      runs were before the image resize below; re-measure the live site. What is still flagged is
-      small (about 53 KiB, mostly the hero photo), so the next step is finding what delays LCP.
+- [x] **Mobile speed: resolved as a measurement problem (2026-12-15).** PageSpeed Insights on
+      the live site (Google's hardware, Moto G Power, slow 4G, Lighthouse 13.8.0, 22:45 CST):
+      mobile performance 100, FCP 1.2s, LCP 1.2s, TBT 0ms, CLS 0, Speed Index 2.4s;
+      accessibility, best practices and SEO also 100. No field data yet ("No Data").
+      Local Lighthouse on Doug's laptop is **not a reliable baseline**: runs split at random
+      into a fast mode (about 95, LCP 2.3s) and a slow mode (about 55, LCP 3.9s, TBT 1-9s,
+      one unattributable ~2.8s main-thread task). That held with the SVG smoke filters removed,
+      the title smoke removed, both, and `/?off=all` (every hero layer off), so the hero effects
+      are not the cause and were left alone. About half of about 20 runs on the USB dock were
+      slow; on the laptop's own charger 2 of 6 were slow and one degraded, so the dock makes it
+      worse but is not the whole cause (background load, Defender, or thermals are suspects).
+      **Use PageSpeed Insights, not local Lighthouse, for speed numbers.** The earlier figures
+      above (85-92) were fast-mode runs and were never a stable baseline. PSI still lists small
+      savings: render-blocking CSS ~150 ms, image delivery ~74 KiB, cache lifetimes ~24 KiB,
+      legacy JavaScript ~21 KiB; none is needed at a score of 100. The first-visit tune-in was
+      not separately tested.
+      **Decision (Doug, 2026-12-15): add no extra motion on mobile.** A score of 100 measures
+      one page load, not scrolling or battery, and the phone cuts in `HeroGraded.astro` (no
+      photo drift, hue blobs, haze, title smoke or scanlines on touch devices) are deliberate,
+      from real stutter on a Galaxy S21 in Firefox (2026-11-22). Treat them as binding; if
+      mobile motion is revisited, use only `transform` and `opacity`, nothing that repaints,
+      and check it on a real phone first.
 - [x] Served the Recordings covers and About photo as right-sized WebP, and fixed the track
       buttons' `label-content-name-mismatch` (2026-12-13, branch `images-a11y-2026-12-13`). Run
       `node scripts/bake-photo-grades.mjs` after changing a cover or that photo.
