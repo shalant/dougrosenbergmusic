@@ -46,6 +46,12 @@ This is the only checklist of open work. The dated sections below are history an
       savings: render-blocking CSS ~150 ms, image delivery ~74 KiB, cache lifetimes ~24 KiB,
       legacy JavaScript ~21 KiB; none is needed at a score of 100. The first-visit tune-in was
       not separately tested.
+      **Decision (Doug, 2026-12-15): add no extra motion on mobile.** A score of 100 measures
+      one page load, not scrolling or battery, and the phone cuts in `HeroGraded.astro` (no
+      photo drift, hue blobs, haze, title smoke or scanlines on touch devices) are deliberate,
+      from real stutter on a Galaxy S21 in Firefox (2026-11-22). Treat them as binding; if
+      mobile motion is revisited, use only `transform` and `opacity`, nothing that repaints,
+      and check it on a real phone first.
 - [x] Served the Recordings covers and About photo as right-sized WebP, and fixed the track
       buttons' `label-content-name-mismatch` (2026-12-13, branch `images-a11y-2026-12-13`). Run
       `node scripts/bake-photo-grades.mjs` after changing a cover or that photo.
