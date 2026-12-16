@@ -38,6 +38,17 @@ This is the only checklist of open work. The dated sections below are history an
       three mobile runs span 10 points). Images are not what delays LCP; the headline is the LCP
       element (see 2026-11-25), so look at its render delay next. Compare in batches of three or
       more, on one machine.
+      **Hero effects A/B (2026-12-15, branch `hero-filter-perf-2026-12-15`):** three mobile runs
+      of the live site scored 60, 61, 56 (TBT 2.9-5.8s, LCP 3.2-3.3s), well below the numbers
+      above, so those were not a stable baseline. LCP element is `hero__content`; 2.6 of its
+      2.75s is element render delay, with a long unattributable main-thread task (about 2.8s) and
+      1.6s of style and layout. Local builds served with `http-server` then split into two
+      modes: score about 95 (LCP 2.3s, TBT 0) or about 55 (LCP 3.9s, TBT 1-9s), at random.
+      Removing the two SVG smoke filters, removing the animated title smoke, removing both, and
+      loading `/?off=all` (every hero layer off) all still showed both modes, so none of them is
+      the cause. The 4 `?off=all` runs went 95, 56, 95, 77. The `benchmarkIndex` did not
+      predict the mode. Next: capture a Chrome performance trace of a slow run to name the long
+      task; do not remove effects on this evidence.
 - [x] Served the Recordings covers and About photo as right-sized WebP, and fixed the track
       buttons' `label-content-name-mismatch` (2026-12-13, branch `images-a11y-2026-12-13`). Run
       `node scripts/bake-photo-grades.mjs` after changing a cover or that photo.
