@@ -57,8 +57,16 @@ This is the only checklist of open work. The dated sections below are history an
 - [x] Served the Recordings covers and About photo as right-sized WebP, and fixed the track
       buttons' `label-content-name-mismatch` (2026-12-13, branch `images-a11y-2026-12-13`). Run
       `node scripts/bake-photo-grades.mjs` after changing a cover or that photo.
-- [ ] `npm audit`: 33 findings including dev tools (1 critical, `cross-spawn`, dev only; 15 high);
-      4 moderate in production dependencies.
+- [x] `npm audit` (2026-12-22, branch `npm-audit-2026-12-22`): ran the non-breaking
+      `npm audit fix` (lockfile only, `package.json` untouched). 33 findings fell to 26 and the
+      critical `cross-spawn` one (dev only) is gone. Build, 128 unit tests, `astro check` and the
+      full browser run (528 passed, 56 skipped, 0 failed) pass. **Left open on purpose:**
+      (1) production, 5 (3 moderate, 2 high), all one chain `astro > svgo > css-select >
+      css-what/domutils`, which Astro runs at build time on a static site; no visitor's request
+      reaches it. npm's only offered fix is `astro@5.15.9`, a downgrade from 7.x, so it is not
+      taken; re-run the audit after Astro's next releases. (2) dev, 21 more, nearly all under
+      `@lhci/cli` (fix needs 0.14 to 0.18, a major bump) and not worth it while local Lighthouse
+      is an unreliable baseline (see "Mobile speed" above).
 - [x] Full browser run: use `npx playwright test --workers=3` on this laptop. 2026-12-13: 523
       passed, 55 skipped, no failures (one run; the default worker count timed out on 2026-12-12).
 - [ ] Press research leads and Wayback `archiveUrl`s (see the 2026-10-04 and 10-05 sections).
