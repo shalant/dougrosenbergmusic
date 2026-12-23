@@ -25,8 +25,10 @@ This is the only checklist of open work. The dated sections below are history an
       missing show cities and calendar gaps.
 - [ ] Align profiles, claim MusicBrainz and Discogs (`docs/entity-consistency-checklist.md`), then
       share the band pages and ask for links from pages that name Doug.
-- [ ] Search Console: validate the 404 and noindex fixes, and compare with the 2026-09-30
-      baseline. Check Bing Webmaster Tools. Not checked 2026-12-13.
+- [ ] Search Console: checked 2026-12-22 (Google and Bing, see the SEO section below). Nothing
+      to fix on the site; the 404, 5xx and noindex groups are stale crawl results waiting on
+      Google's re-crawl. Next: re-check in mid-January, and decide whether sheet-music PDFs
+      should rank (they drive most of the search traffic).
 - [ ] Monitoring: decide on a Cloudflare error-rate alert for the contact Worker.
 
 **Claude can do when asked**
@@ -835,6 +837,24 @@ semantic headings, title/meta description.
             CTR 10.7%, average position 6.3. Top queries: "doug rosenberg" (2 clicks, 66
             impressions) and four "cornbread lee morgan lead sheet" variants (0 clicks, 37
             impressions in all). Re-check in a month.
+      - [x] **2026-12-22 check (Claude, via Doug's signed-in Chrome; Page indexing last updated
+            2026-12-17):** 6 indexed, 37 not, flat since late September. Opened every group:
+            404 (23, validation started 2026-11-21) are pre-rebuild `/sheetMusic/*.pdf` files and
+            `/bio.html`, last crawled July to September. 5xx (1, started 2026-11-26) is
+            `/sheetMusic/starwars.pdf`, last crawled 2026-09-14; live it now 301s to
+            `/sheetmusic/star-wars.pdf`. Noindex (1, started 2026-10-24) is `www.../press`, last
+            crawled 2026-10-16; the apex `/press` returns 200 with no robots meta or
+            `X-Robots-Tag` (the `www` host was not re-checked). Redirects (10), alternate canonical
+            (1) and discovered-not-indexed (1) are unchanged and need no action. Nothing on the
+            site needs fixing; Google has not re-crawled these URLs. Sitemap
+            `sitemap-index.xml`: Success, 4 discovered, last read 2026-12-19. Core Web Vitals:
+            no data on mobile or desktop (too little traffic). Performance, last 28 days (not
+            comparable to the 90-day baseline above): 12 clicks, 222 impressions, CTR 5.4%,
+            average position 9.5. "doug rosenberg" had 31 impressions and 0 clicks; the rest are
+            sheet-music queries ("cornbread lead sheet" 1 click, "habanera pdf", "prelude bach
+            notes"). The Pages tab of the performance report did not load, so it was not read.
+            **Still to do:** re-check mid-January; the 90-day baseline comparison needs a 90-day
+            pull.
       - [x] Confirm Manual actions and Security issues both clean — both "No issues detected"
             on the domain property (2026-10-11)
 - *(Open: tracked under "Open now".)* **Bing Webmaster Tools** (dougrosenberg.com wasn't set up before 2026-09-29)
@@ -848,6 +868,15 @@ semantic headings, title/meta description.
             2026-10-02 to 2026-11-19): 2 citations in total, both on 2026-10-28, 1 cited page; the
             grounding-query and page lists show no data (sample only). Up from 0 at 2026-09-29.
             **Still to do:** re-check the sitemap URL count in a week or two.
+      - [x] **2026-12-22 Bing check (Doug signed in; Claude read it):** `sitemap-index.xml`
+            Success, last crawled 2026-12-20, still 1 URL discovered (likely counts the index
+            file; Google finds 4). Search Performance, 3 months: 3 clicks, 15 impressions, CTR
+            20%. "doug rosenberg" 6 impressions, 1 click, average position 3.7; "eastern blok
+            band" 2 impressions at position 4; the other clicks were sheet-music queries.
+            Recommendations: 3 low-severity items, no high ones. "Titles too short" is the old
+            PDF `/sheetmusic/spiderman-bb.pdf` (no title tag to fix); "insufficient content"
+            and "img missing ALT" (1 page each) were not opened. Bing's site list also holds
+            dougrosenbergdev.com, and its home page opens on that site first.
       - [x] 2026-11-21: ran `npm run indexnow` for `/`, `/easternblok`, `/easternblok/press` and
             `/press` (200); key URL returns 200.
       - [x] Check AI Performance report as a citation baseline (dougrosenbergdev.com: 0 citations
