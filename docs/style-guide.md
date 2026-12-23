@@ -280,6 +280,10 @@ How much, by kind:
   `site/scripts/bake-photo-grades.mjs`), no live `backdrop-filter` on touch, and touch holds the ambient
   glow and hero smoke still. Guarded by
   `site/e2e/phone-smooth.spec.ts` and the touch test in `hero-haze.spec.ts`.
+- **Glow scroll sway (2026-12-22)**: on a mouse-and-screen device the page-wide glows also move
+  with scroll position, two groups in opposite directions (`AmbientHues.astro`, scroll timeline, no
+  script, `transform` only). Off on touch, in lite mode and under reduced motion. Checked by
+  `site/e2e/hero-haze.spec.ts`.
 - **Ambient loops**: 1-2 per screen, slow (6s+), low contrast. The fixed nav's only loop is the
   active note's pulse.
 - Everything off under `prefers-reduced-motion: reduce`; nothing hidden when scroll timelines

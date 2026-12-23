@@ -417,3 +417,13 @@ Nav notes, same day: on hover a second tone washes in, the blob turns a little f
 ## 2026-12-04: graded effects for slower machines
 
 The smoke twitched on the live site on a heavily loaded 16-core desktop. The old check could not help: it looked only at the first seconds and skipped machines with 8+ cores. Frames are now sampled for as long as the page is visible (2.5s windows, 4s apart) and effects step down, never up: full, then "less" (smoke and button stay; scan lines off, haze glows and color cycling frozen in place), then "lite" (smoke still). Strong machines need three bad windows in a row instead of two, which replaces the 2026-11-14 rule that never judged them. It reacts after choppiness starts, so a busy computer still twitches for a while first, and the thresholds are untuned on real hardware. Rules in `site/src/lib/fx-grade.js`; preview with `?fx=less` or `?fx=lite`.
+
+## 2026-12-22: the page glows sway with scrolling
+
+Doug saw no motion on desktop while scrolling down the home page. The glows do drift on timed
+loops, but those run 67 to 89s at low strength, and the layer is fixed, so scrolling changed
+nothing behind the content. Added a scroll-linked sway: the four blobs sit in two groups that move
+opposite ways by up to about 6vw and 14vh, a few times down the page. Two scroll animations, not
+four or more, because the count of live ones is what cost main-thread time on 2026-11-19. Mouse and
+screen only; lite mode (which the frame watchdog can choose on a busy desktop) and reduced motion
+stay still. Browsers without scroll timelines keep only the timed drift.
