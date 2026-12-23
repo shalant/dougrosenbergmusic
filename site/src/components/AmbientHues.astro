@@ -16,10 +16,16 @@
 ---
 
 <div class="ambient" aria-hidden="true">
-  <div class="ambient-blob ambient-blob--a"></div>
-  <div class="ambient-blob ambient-blob--b"></div>
-  <div class="ambient-blob ambient-blob--c"></div>
-  <div class="ambient-blob ambient-blob--d"></div>
+  <!-- two groups so scrolling can sway them against each other; the blobs
+       keep their own timed drift inside -->
+  <div class="ambient-sway ambient-sway--left">
+    <div class="ambient-blob ambient-blob--a"></div>
+    <div class="ambient-blob ambient-blob--c"></div>
+  </div>
+  <div class="ambient-sway ambient-sway--right">
+    <div class="ambient-blob ambient-blob--b"></div>
+    <div class="ambient-blob ambient-blob--d"></div>
+  </div>
 </div>
 
 <style>
@@ -38,6 +44,38 @@
      stronger there. The light note colors are deep, so they read as ink washes. */
   :global(:root[data-theme='light']) .ambient {
     --ambient-strength: 0.95;
+  }
+
+  .ambient-sway {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Scroll sway (2026-12-22, Doug: nothing seemed to move while scrolling on
+     desktop). The timed drift is too slow to notice mid-scroll, so scroll
+     position also moves the two groups, in opposite directions, a few times
+     down the page. No script. Mouse-and-screen only, like the other
+     scroll-linked reveals; off in lite mode and under reduced motion; browsers
+     without scroll timelines just keep the timed drift. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-fx='lite'])) .ambient-sway--left { animation: ambient-sway-left linear both; }
+    :global(:root:not([data-fx='lite'])) .ambient-sway--right { animation: ambient-sway-right linear both; }
+    /* the timeline sits in its own, more specific rule: the minifier gotcha in StaffDivider.astro */
+    :global(html:not([data-fx='lite'])) .ambient .ambient-sway { animation-timeline: scroll(root); }
+  }
+
+  @keyframes ambient-sway-left {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(5vw, -14vh); }
+    50% { transform: translate(-2vw, 8vh); }
+    75% { transform: translate(6vw, -10vh); }
+  }
+
+  @keyframes ambient-sway-right {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-5vw, 12vh); }
+    50% { transform: translate(2vw, -10vh); }
+    75% { transform: translate(-6vw, 12vh); }
   }
 
   .ambient-blob {

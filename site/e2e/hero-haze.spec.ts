@@ -232,6 +232,35 @@ test('sections let the ambient glows show through', async ({ page }) => {
   }
 });
 
+// Scroll sway (2026-12-22): the two glow groups move with scroll position on a
+// mouse-and-screen device, and not at all in lite mode or under reduced motion.
+const swayAt = async (page: Page, progress: number) => {
+  await page.evaluate((p) => window.scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * p, behavior: 'instant' }), progress);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  return page.evaluate(() => Array.from(document.querySelectorAll('.ambient-sway'), (el) => getComputedStyle(el).transform));
+};
+
+test('scrolling sways the ambient glows on a mouse-and-screen device', async ({ page }) => {
+  await page.goto('/?fx=full');
+  if (!(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches && CSS.supports('animation-timeline: scroll()'))))
+    test.skip(true, 'touch devices and browsers without scroll timelines keep the glow unswayed');
+  const top = await swayAt(page, 0);
+  const down = await swayAt(page, 0.25);
+  expect(down).toHaveLength(2);
+  down.forEach((transform, i) => expect(transform).not.toBe(top[i]));
+});
+
+for (const [label, url, reduce] of [
+  ['lite mode', '/?fx=lite', false],
+  ['reduced motion', '/?fx=full', true],
+] as const) {
+  test(`scrolling does not sway the ambient glows in ${label}`, async ({ page }) => {
+    if (reduce) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    expect(await swayAt(page, 0.25)).toEqual(['none', 'none']);
+  });
+}
+
 test('the ambient glows sit still in lite mode', async ({ page }) => {
   await page.goto('/?fx=lite');
   expect((await ambientState(page)).animations.every((name) => name === 'none')).toBe(true);
