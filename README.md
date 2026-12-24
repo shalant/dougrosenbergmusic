@@ -12,6 +12,19 @@ The site for Doug Rosenberg, a Chicago jazz saxophonist, composer and educator: 
 - **Buttons:** brass pills in the light theme (green in dark); the hero's main button is mottled (teal and violet in dark, ink in light) and its colors glide on hover or keyboard focus.
 - **Phone smoothness:** the page keeps a documented budget on touch devices (no scroll-linked animation, no endless loops, cheap glow and bell). On computers that keep dropping frames the effects step down in two stages (`?fx=less`, then `?fx=lite`, preview either), and `?off=...` switches single hero layers off for diagnosis (see `site/README.md`).
 
+## If this stops being maintained (written 2026-12-24)
+
+The site keeps running without anyone touching it, and without Claude. It is a static Astro build on Cloudflare; no visitor request calls an AI service. What can still stop it, in order of risk:
+
+1. **The domain lapsing.** Registrar is GoDaddy, paid through 2027-06-19 (checked 2026-11-04; details and the open question of whose GoDaddy account it is are in `career-development/docs/SITE_OPS_REGISTRY.md`). DNS is on Cloudflare. Keep auto-renew on and the registrar's emails going to an inbox that is read.
+2. **The Cloudflare account** (hosting, DNS, deploys, the contact form's email routing). Keep its login email current and the 2FA recovery codes outside this laptop.
+3. **The contact form's inbox.** Messages go through Cloudflare's own `send_email` binding to a verified destination address (see `site/wrangler.jsonc`). If that inbox changes, re-verify the new address under Email Routing. Each message is also forwarded, best-effort, to `customer-intake-backend`; if that service disappears, the form still works.
+4. **The code.** The only copies are GitHub (`shalant/dougrosenbergmusic`) and the laptop. Clone it somewhere else now and then.
+
+How it deploys: a push to `master` triggers the Cloudflare Workers build (root `site/`, `npm run build`, `npx wrangler deploy`). If a build fails, the live site stays on the last good version; it just stops updating.
+
+To change anything later, no Claude is needed: `cd site && npm ci && npm run build`, tests with `npm test` and `npm run test:e2e`. One trap: **after any dependency change, even lockfile-only, run `npm run verify-csp` (and `-- --write` if it fails) and check CI is green before merging.** A stale hash list makes the browser block the site's inline scripts in production while every page still renders (this broke the nav on 2026-12-22; see `docs/todolist.md`). `docs/todolist.md` lists what is in flight and `docs/DESIGN_NOTES.md` the design decisions.
+
 ## Structure
 
 - `site/`: the Astro app (`npm run dev` from there). Its own `README.md` covers commands, structure, adding songs and the diagnostic switches.
