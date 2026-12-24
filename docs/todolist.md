@@ -67,6 +67,14 @@ This is the only checklist of open work. The dated sections below are history an
       taken; re-run the audit after Astro's next releases. (2) dev, 21 more, nearly all under
       `@lhci/cli` (fix needs 0.14 to 0.18, a major bump) and not worth it while local Lighthouse
       is an unreliable baseline (see "Mobile speed" above).
+- [x] **Live bug from that audit fix, repaired 2026-12-23** (branch `fix-csp-hashes-2026-12-23`):
+      the lockfile bump moved Astro's compiler, which changed two inline scripts' output, so their
+      sha256 hashes no longer matched `public/_headers` and the CSP blocked them in production
+      (nav links stopped working after switching theme in the footer; Doug saw it live). CI's
+      `verify-csp` step failed on the merge, but the PR was merged without checking CI, and the
+      local pre-merge run covered build, unit and browser tests but not `npm run verify-csp`.
+      Fixed with `npm run verify-csp -- --write`. **Rule from this:** after any dependency change
+      (even lockfile-only), run `npm run verify-csp` and check CI is green before merging.
 - [x] Full browser run: use `npx playwright test --workers=3` on this laptop. 2026-12-13: 523
       passed, 55 skipped, no failures (one run; the default worker count timed out on 2026-12-12).
 - [ ] Press research leads and Wayback `archiveUrl`s (see the 2026-10-04 and 10-05 sections).
